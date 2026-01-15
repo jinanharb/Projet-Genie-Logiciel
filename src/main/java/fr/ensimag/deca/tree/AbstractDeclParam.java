@@ -2,6 +2,7 @@ package fr.ensimag.deca.tree;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 
 
@@ -24,7 +25,7 @@ public  abstract class AbstractDeclParam extends Tree{
      * Implements non-terminal "decl_param" of [SyntaxeContextuelle] in pass 3
      * @param compiler contains "env_types" attribute
      */    
-       protected abstract void verifyDeclParam3(DecacCompiler compiler)
+       protected abstract void verifyDeclParam3(DecacCompiler compiler, EnvironmentExp envParams)
        throws ContextualError;
     /**
      * Genere du code pour la déclaration (alloue et initialise le parametre).

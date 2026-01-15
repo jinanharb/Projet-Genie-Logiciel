@@ -1,10 +1,13 @@
 package fr.ensimag.deca.tree;
 
-import fr.ensimag.deca.context.ClassType;
+import java.io.PrintStream;
+
 import fr.ensimag.deca.DecacCompiler;
+import fr.ensimag.deca.context.ClassDefinition;
+import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.tools.IndentPrintStream;
-import java.io.PrintStream;
+import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
 /**
  * Declaration of a class (<code>class name extends superClass {members}<code>).
@@ -14,6 +17,9 @@ import java.io.PrintStream;
  */
 public class DeclClass extends AbstractDeclClass {
 
+    private AbstractIdentifier className;
+    private AbstractIdentifier superClass;
+
     @Override
     public void decompile(IndentPrintStream s) {
         s.print("class { ... A FAIRE ... }");
@@ -21,7 +27,21 @@ public class DeclClass extends AbstractDeclClass {
 
     @Override
     protected void verifyClass(DecacCompiler compiler) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        //On recupere Object
+        ClassType objectType = compiler.environmentType.OBJECT;
+        ClassDefinition objectDef = objectType.getDefinition();
+
+        // On cree la classe
+        Symbol classSymb = compiler.createSymbol(this.className.getName().getName());
+        ClassType myclassType = new ClassType(classSymb, this.getLocation(), objectDef);
+        ClassDefinition classDef = myclassType.getDefinition();
+
+        // On definit Object comme superclasse
+        this.superClass.setDefinition(objectDef);
+
+        // On ajoute la classe a l'environnement des types
+        compiler.environmentType.declareClass(classSymb, classDef);
+        className.setDefinition(classDef);
     }
 
     @Override

@@ -1,0 +1,44 @@
+package fr.ensimag.deca.tree;
+
+import java.io.PrintStream;
+
+import org.apache.commons.lang.Validate;
+
+import fr.ensimag.deca.DecacCompiler;
+import fr.ensimag.deca.context.ClassDefinition;
+import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.EnvironmentExp;
+import fr.ensimag.deca.context.Type;
+import fr.ensimag.deca.tools.IndentPrintStream;
+public class MethodAsmBody extends AbstractMethodBody{
+    
+    private final StringLiteral stringLiteral;
+
+    public MethodAsmBody(StringLiteral stringLiteral){
+        Validate.notNull(stringLiteral);
+        this.stringLiteral = stringLiteral;
+        }
+    
+    @Override    
+    protected void verifyMethodBody3(DecacCompiler compiler, EnvironmentExp localEnv,
+        EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
+    ) throws ContextualError{};
+
+    @Override
+    protected void codeGenMethodBody(DecacCompiler compiler){};
+
+     @Override
+    protected void prettyPrintChildren(PrintStream s, String prefix) {
+        throw new UnsupportedOperationException("Not yet supported");
+    }
+
+    @Override
+    protected void iterChildren(TreeFunction f) {
+        throw new UnsupportedOperationException("Not yet supported");
+    }
+
+    @Override
+    public void decompile(IndentPrintStream s) {
+        s.print("class { ... A FAIRE ... }");
+    }
+}
