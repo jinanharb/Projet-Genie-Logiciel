@@ -1,0 +1,15 @@
+// Description:
+//    Déclaration de classe avec attribut int test US21-
+//
+// Resultats:
+//    Ligne 12: Respect de la syntaxe deca
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit passer.
+   class A { 
+    int x = 4 / 0; // Leve une erreur de codegen mais d'erreur syntaxique 
+    }
+}

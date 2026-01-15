@@ -1,0 +1,16 @@
+// Description:
+//    Déclaration de classe avec attribut  test US21-
+//
+// Resultats:
+//    Ligne 13: ''protected' mal orthographie
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit etre refuse.
+   class A { 
+     Protected int x = 4, 
+     protected boolean y; 
+    }
+}

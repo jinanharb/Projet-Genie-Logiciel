@@ -1,0 +1,16 @@
+// Description:
+//    Déclaration de plusieurs classes vides test US20-
+//
+// Resultats:
+//    Ligne 12 a 15: Respect de la syntaxe deca
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit passer.
+   class A { }
+
+   class B { }
+   class C {}
+}

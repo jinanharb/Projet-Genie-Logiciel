@@ -1,0 +1,25 @@
+// Description:
+//    Déclaration de classe avec attribut int 
+//    protected float, boolean et type non defini test US21-
+//
+// Resultats:
+//    Ligne 12 a 23: Respect de la syntaxe deca
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit passer pour la syntaxe mais leve une erreur contextuelle.
+   class A { 
+    int x, y;
+    protected float z = ---y;
+    protected boolean a = !!true;
+    }
+
+    class B {
+        A att ;
+        type$non_3defini x,y,z; // Passe pour la syntaxe mais leve une erreur contextuelle
+        protected null n; // Passe pour la syntaxe mais leve une erreur contextuelle
+        protected void a, c; //Pareil 
+    }
+}

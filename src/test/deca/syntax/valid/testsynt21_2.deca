@@ -1,0 +1,18 @@
+// Description:
+//    Déclaration de classe avec attribut int 
+//    protected float et protected boolean test US21-
+//
+// Resultats:
+//    Ligne 12 a 15: Respect de la syntaxe deca
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit passer.
+   class A { 
+    int x, y;
+    protected float z = y;
+    protected boolean a;
+    }
+}

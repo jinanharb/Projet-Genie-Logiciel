@@ -1,0 +1,13 @@
+// Description:
+//    Déclaration de classe vide test US20-
+//
+// Resultats:
+//    Ligne 12: Respect de la syntaxe deca
+// 
+// Historique:
+//    cree le 13/01/2026
+
+{
+   // Doit passer.
+   class __ { }
+}

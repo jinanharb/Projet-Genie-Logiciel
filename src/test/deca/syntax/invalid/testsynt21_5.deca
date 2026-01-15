@@ -1,0 +1,15 @@
+// Description:
+//    Déclaration de classe avec attribut  test US21-
+//
+// Resultats:
+//    Ligne 13: Declaration d'un attribut avec un identifiant protege et types incompatibles
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit etre refuse.
+   class A { 
+     protected int if =  3.14;
+    }
+}
