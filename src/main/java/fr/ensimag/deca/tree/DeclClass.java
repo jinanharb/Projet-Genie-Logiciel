@@ -19,6 +19,15 @@ public class DeclClass extends AbstractDeclClass {
 
     private AbstractIdentifier className;
     private AbstractIdentifier superClass;
+    private ListDeclField fields;
+    private ListDeclMethod methods;
+
+    public DeclClass(AbstractIdentifier className, AbstractIdentifier superClass, ListDeclField fields, ListDeclMethod methods) {
+        this.className = className;
+        this.superClass = superClass;
+        this.fields = fields;
+        this.methods = methods;
+    }
 
     @Override
     public void decompile(IndentPrintStream s) {
@@ -53,6 +62,16 @@ public class DeclClass extends AbstractDeclClass {
     @Override
     protected void verifyClassBody(DecacCompiler compiler) throws ContextualError {
         throw new UnsupportedOperationException("not yet implemented");
+    }
+
+    @Override
+    protected void codeGenDeclClass(DecacCompiler compiler) {
+        // Genere le code pour la déclaration de la classe
+        // Pour l'instant génère les champs uniquement
+        if (fields != null) {
+            fields.codeGenListDeclField(compiler);
+        }
+        // Methods not implemented yet
     }
 
 

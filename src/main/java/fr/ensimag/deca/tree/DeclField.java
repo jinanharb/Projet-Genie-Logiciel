@@ -8,7 +8,11 @@ import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
+import fr.ensimag.deca.context.FieldDefinition;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
 
 public class DeclField extends AbstractDeclField{
     
@@ -36,7 +40,14 @@ public class DeclField extends AbstractDeclField{
         throws ContextualError{};
 
     @Override
-    protected void codeGenDeclField(DecacCompiler compiler){};
+    protected void codeGenDeclField(DecacCompiler compiler){
+        // Alloue l'espace global pour le champ et l'initialise si nécessaire
+        FieldDefinition fieldDef = (FieldDefinition) fieldName.getDefinition();
+        int k = compiler.getIncrementglobalVarRank();
+        fieldDef.setOperand(new RegisterOffset(k, Register.GB));
+        initialization.codeGenInit(compiler, Register.getR(2), type.getType());
+        compiler.addInstruction(new STORE(Register.getR(2), fieldDef.getOperand()));
+    }
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {

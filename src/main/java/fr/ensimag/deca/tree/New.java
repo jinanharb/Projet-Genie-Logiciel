@@ -8,6 +8,9 @@ import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.deca.context.ClassType;
+import fr.ensimag.ima.pseudocode.GPRegister;
+import fr.ensimag.ima.pseudocode.instructions.NEW;
 
 public class New extends AbstractExpr{
     private final AbstractIdentifier className;
@@ -23,18 +26,29 @@ public class New extends AbstractExpr{
             }
 
     @Override
+    protected void codeGenExpr(DecacCompiler compiler, GPRegister register) {
+        ClassDefinition classDef = ((ClassType) this.getType()).getDefinition();
+        int size = classDef.getNumberOfFields();
+        compiler.addInstruction(new NEW(size, register));
+        // TODO: Initialise les champs aux valeurs par défaut
+        // pour l'instant, on présume les valeurs initalisées à  par New ou autre
+    }
+    
+    @Override
     public void decompile(IndentPrintStream s) {
-        s.print("class { ... A FAIRE ... }");
+        s.print("new ");
+        className.decompile(s);
+        s.print("()");
     }
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("Not yet supported");
+        className.prettyPrint(s, prefix, true);
     }
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        className.iter(f);
     }
     
 }

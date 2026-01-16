@@ -50,5 +50,13 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
         throw new UnsupportedOperationException("not yet implemented");
     }
 
+    /**
+     * Genere le code pour la liste des déclarations de classes.
+     */
+    public void codeGenListClass(DecacCompiler compiler) {
+        for (AbstractDeclClass c : getList()) {
+            c.codeGenDeclClass(compiler);
+        }
+    }
 
 }

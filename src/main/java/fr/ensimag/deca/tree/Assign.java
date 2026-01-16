@@ -34,7 +34,15 @@ public class Assign extends AbstractBinaryExpr {
         //on calcule l operande de droite 
         getRightOperand().codeGenExpr(compiler, register);
         //on stocke la valeur obtenue dans l operande de gauche
-        compiler.addInstruction(new STORE(register , ((Identifier)this.getLeftOperand()).getVariableDefinition().getOperand()));
+        AbstractLValue left = this.getLeftOperand();
+        if (left instanceof Identifier) {
+            compiler.addInstruction(new STORE(register, ((Identifier) left).getVariableDefinition().getOperand()));
+        } else if (left instanceof Selection) {
+            Selection sel = (Selection) left;
+            compiler.addInstruction(new STORE(register, sel.i.getFieldDefinition().getOperand()));
+        } else {
+            throw new UnsupportedOperationException("Assignment to " + left.getClass().getSimpleName() + " not implemented");
+        }
 
     }
 

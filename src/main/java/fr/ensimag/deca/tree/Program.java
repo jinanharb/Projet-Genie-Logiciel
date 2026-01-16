@@ -53,6 +53,9 @@ public class Program extends AbstractProgram {
     public void codeGenProgram(DecacCompiler compiler) {
         // A FAIRE: compléter ce squelette très rudimentaire de code
 
+        // Genere le code pour la déclaration des classes
+        classes.codeGenListClass(compiler);
+
         //teste TSTO avec le nombre de variables globales
         int k = main.getNbVariables();
         compiler.addInstruction(new TSTO(k));

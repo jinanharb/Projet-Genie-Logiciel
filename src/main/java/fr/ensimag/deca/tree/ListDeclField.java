@@ -44,4 +44,13 @@ public class ListDeclField extends TreeList<AbstractDeclField> {
         }
         // LOG.debug("verify listClass: end");
     }
+
+    /**
+     * Genere le code pour la liste des déclarations de champs.
+     */
+    public void codeGenListDeclField(DecacCompiler compiler) {
+        for (AbstractDeclField f : getList()) {
+            f.codeGenDeclField(compiler);
+        }
+    }
 }
