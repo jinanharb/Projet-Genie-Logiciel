@@ -9,6 +9,15 @@ import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
+
+import fr.ensimag.ima.pseudocode.Label;
+import fr.ensimag.ima.pseudocode.LabelOperand;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.ima.pseudocode.instructions.LEA;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
+
 /**
  * Declaration of a class (<code>class name extends superClass {members}<code>).
  * 
@@ -21,6 +30,16 @@ public class DeclClass extends AbstractDeclClass {
     private AbstractIdentifier superClass;
     private ListDeclField fields;
     private ListDeclMethod methods;
+
+
+    @Override
+    public ListDeclMethod getMethods(){
+        return this.methods;
+    }
+    @Override
+    public ClassDefinition getClassName(){
+        return this.ClassName;
+    }
 
     public DeclClass(AbstractIdentifier className, AbstractIdentifier superClass, ListDeclField fields, ListDeclMethod methods) {
         this.className = className;
@@ -62,6 +81,49 @@ public class DeclClass extends AbstractDeclClass {
     @Override
     protected void verifyClassBody(DecacCompiler compiler) throws ContextualError {
         throw new UnsupportedOperationException("not yet implemented");
+    }
+
+    //generation de la table de methode de la classe
+    @Override
+    protected void codeGenVtable(DecacCompiler compiler){
+        //on recupere l offeset avec lequel on va commence a empiler
+        int k = compiler.getOffsetVtable();
+        int nbrmethods = ClassName.getNumberOfMethods();
+        ClassName.setVtable(k);
+
+    
+        //generation de la table de methode de la table actuelle
+        // la classe doit avoir un indice k qui va me permettre de commencer l empilement de la pile
+        //on recupere d abord la super classe 
+        ClassDefinition superClass = ClassName.getSuperClass();
+        //on recupere l addresse de la table de methode de la super classe 
+        int k_super= superClass.getVtable();
+        //stocker l adresse de la vtable de la classe mere dans le dernier GB libre
+        compiler.addInstruction(new LEA (new RegisterOffset(k_super , Register.GB), Register.R0) );
+        //on stocke l addresse de la Vtable de la superclasse dans la premiere case de la vtable de la classe actuelle 
+        compiler.addInstruction(new STORE(Register.R0 ,new RegisterOffset(k , Register.GB)));
+
+        //on remplie la table des methodes maintenant avec les methodes contenue dans la classe 
+        //pour cela on va utiliser le dictionnaire environnement exp
+        EnvironmentExp classMembers=ClassName.getMembers().AllMembers();
+        for ( ExpDefinition exp : classMembers.values()){
+            //je recupere l indice de la methode puis je la range dans sa place dans le GB
+            if(exp.isMethod()){
+                MethodDefinition method = (MethodDefinition)exp;
+                int index = method.getIndex();
+                int k_bis = k + 1 + index;
+                Label label = method.getLabel();
+                //on commence l empilement dans la pile
+                compiler.addInstruction(new LOAD (new LabelOperand(label), Register.R0) );
+                compiler.addInstruction(new STORE(Register.R0 ,new RegisterOffset(k_bis , Register.GB)));
+            }
+        }
+        compiler.setOffsetVtable(k + 1 + nbrmethods);
+
+
+        
+
+
     }
 
     @Override

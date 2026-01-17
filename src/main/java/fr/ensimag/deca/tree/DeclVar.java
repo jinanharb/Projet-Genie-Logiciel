@@ -40,6 +40,10 @@ public class DeclVar extends AbstractDeclVar {
         this.initialization = initialization;
     }
 
+    public AbstractIdentifier getVarName(){
+        return varName;
+    }
+
     @Override
     protected void verifyDeclVar3(DecacCompiler compiler,
             EnvironmentExp localEnv, ClassDefinition currentClass)
@@ -65,7 +69,7 @@ public class DeclVar extends AbstractDeclVar {
     protected void codeGenDeclVar(DecacCompiler compiler) {
         // Alloue un espace sur la pile dans la zone ADDSP reserve pour les variables gobales
         //doit etre dans k(GB) avec k l ordre d appel de la declaration de variable
-        int k= compiler.getIncrementglobalVarRank();
+        int k= compiler.getOffsetVtable();
         RegisterOffset gbAddr = new RegisterOffset(k, Register.GB);
         if (this.varName.getExpDefinition() != null) {
             this.varName.getVariableDefinition().setOperand(gbAddr);
@@ -83,6 +87,7 @@ public class DeclVar extends AbstractDeclVar {
         // genere initialisation dans R2 puis range en adresse globale
         initialization.codeGenInit(compiler, Register.getR(2), declaredType);
         compiler.addInstruction(new STORE(Register.getR(2), gbAddr));
+        compiler.IncOffsetVtable();
 
     }
     

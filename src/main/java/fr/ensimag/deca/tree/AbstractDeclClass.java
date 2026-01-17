@@ -2,6 +2,7 @@ package fr.ensimag.deca.tree;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.ClassDefinition;
 
 /**
  * Class declaration.
@@ -10,6 +11,11 @@ import fr.ensimag.deca.context.ContextualError;
  * @date 01/01/2026
  */
 public abstract class AbstractDeclClass extends Tree {
+
+
+    public abstract ListDeclMethod getMethods();
+    public abstract ClassDefinition getClassName();
+
 
     /**
      * Pass 1 of [SyntaxeContextuelle]. Verify that the class declaration is OK
@@ -36,5 +42,10 @@ public abstract class AbstractDeclClass extends Tree {
      * Genere le code pour la déclaration de la classe.
      */
     protected abstract void codeGenDeclClass(DecacCompiler compiler);
+
+ 
+
+    protected void codeGenVtable(DecacCompiler compiler){
+
 
 }

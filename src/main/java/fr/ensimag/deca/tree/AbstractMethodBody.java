@@ -13,6 +13,7 @@ import fr.ensimag.deca.context.Type;
  */
 public abstract class AbstractMethodBody extends Tree {
     protected abstract void codeGenMethodBody(DecacCompiler compiler);
+    protected abstract int getNbrVariables();
 
 
     /**

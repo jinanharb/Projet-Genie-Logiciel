@@ -41,6 +41,7 @@ public abstract class AbstractDeclMethod extends Tree {
     /**
      * Genere du code pour la déclaration (alloue et initialise la methode).
      */
-    protected abstract void codeGenDeclMethod(DecacCompiler compiler);
+    protected abstract void codeGenDeclMethod(DecacCompiler compiler , ClassDefinition ParentClass);
+
     
 }
