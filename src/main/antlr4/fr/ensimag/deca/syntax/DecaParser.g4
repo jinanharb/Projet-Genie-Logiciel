@@ -393,22 +393,20 @@ select_expr returns[AbstractExpr tree]
             assert($e.tree != null);
             $tree = $e.tree;
         }
-    /* on ne s occupe pour l instant de la partie sans objet 
     | e1=select_expr DOT i=ident {
             assert($e1.tree != null);
             assert($i.tree != null);
         }
         (o=OPARENT args=list_expr CPARENT {
-            // $tree = new MethodCall($e1.tree, $i.tree, $args.tree);
-            // setLocation($tree, $e1.start);
+            $tree = new MethodCall($e1.tree, $i.tree, $args.tree);
+            setLocation($tree, $e1.start);
         }
         | {
-            // $tree = new Selection($e1.tree, $i.tree);
-            // setLocation($tree, $e1.start);
+            $tree = new Selection($e1.tree, $i.tree);
+            setLocation($tree, $e1.start);
         }
         )
-    */
-    ; //
+    ; 
 
 primary_expr returns[AbstractExpr tree]
     : ident {
@@ -425,11 +423,14 @@ primary_expr returns[AbstractExpr tree]
             $tree=$expr.tree;
         }
     | READINT OPARENT CPARENT {
+            $tree = new ReadInt();
         }
     | READFLOAT OPARENT CPARENT {
+            $tree = new ReadFloat();
         }
     | NEW ident OPARENT CPARENT {
             assert($ident.tree != null);
+            $tree = new New($ident.tree);
         }
     | cast=OPARENT type CPARENT OPARENT expr CPARENT {
             assert($type.tree != null);

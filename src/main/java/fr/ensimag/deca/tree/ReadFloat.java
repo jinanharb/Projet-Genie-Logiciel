@@ -10,8 +10,8 @@ import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.Register;
-import fr.ensimag.ima.pseudocode.instructions.RFLOAT;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.ima.pseudocode.instructions.RFLOAT;
 
 /**
  *
@@ -19,6 +19,8 @@ import fr.ensimag.ima.pseudocode.instructions.LOAD;
  * @date 01/01/2026
  */
 public class ReadFloat extends AbstractReadExpr {
+
+    public ReadFloat() {}
 
     @Override
     public Type verifyExpr3(DecacCompiler compiler, EnvironmentExp localEnv,
