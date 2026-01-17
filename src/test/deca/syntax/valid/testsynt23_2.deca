@@ -1,0 +1,15 @@
+// Description:
+//    Instanciation de classe test US23-
+//
+// Resultats:
+//    Ligne 10 a 15 : Respect de la syntaxe Deca
+// 
+// Historique:
+//    cree le 16/01/2026
+
+{
+   // Doit passer.
+   class A {  }
+
+   A a = new A(), b = new A();
+}

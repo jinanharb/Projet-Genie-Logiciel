@@ -44,12 +44,26 @@ public class EnvironmentType {
         Symbol nullSymb = compiler.createSymbol("null");
         NULL = new NullType(nullSymb);
 
+        Symbol objectSymb = compiler.createSymbol("Object");
+        OBJECT = new ClassType(objectSymb, Location.BUILTIN, null);
+        ClassDefinition objectDef = OBJECT.getDefinition();
+        envTypes.put(objectSymb, objectDef);
+
+
     }
 
     private final Map<Symbol, TypeDefinition> envTypes;
 
     public TypeDefinition defOfType(Symbol s) {
         return envTypes.get(s);
+    }
+    
+
+    public void declareClass(Symbol className, ClassDefinition classDef) throws ContextualError{
+        if (envTypes.containsKey(className)){
+             throw new ContextualError("La classe " + className + " est deja definie", classDef.getLocation());
+        }
+        envTypes.put(className, classDef);
     }
 
     public final VoidType    VOID;
@@ -58,4 +72,5 @@ public class EnvironmentType {
     public final StringType  STRING;
     public final BooleanType BOOLEAN;
     public final NullType NULL;
+    public final ClassType OBJECT;
 }

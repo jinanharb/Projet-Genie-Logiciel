@@ -1,0 +1,21 @@
+; start main program
+	TSTO #0
+	BOV pile_pleine
+	ADDSP #0
+; Main program
+; Declarations of variables:
+; Beginning of main instructions:
+	WSTR """Hello world """
+	WNL
+	WSTR """Hello \"" world """
+	WNL
+	WSTR """Hello \\ world \\ here I cooome"""
+	WNL
+	WSTR """Hello // world // here I cooome"""
+	WNL
+	HALT
+pile_pleine:
+; Error: stack overflow
+	WSTR "pile pleine"
+	WNL
+; end main program

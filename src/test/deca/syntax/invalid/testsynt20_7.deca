@@ -1,0 +1,13 @@
+// Description:
+//    Déclaration de classe vide test US20-
+//
+// Resultats:
+//    Ligne 12 : Declaration de classe suivie de ; 
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Ne doit pas passer.
+   class classe_vide { };
+}

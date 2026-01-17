@@ -1,0 +1,15 @@
+// Description:
+//    Déclaration de classe avec attribut int test US21-
+//
+// Resultats:
+//    Ligne 13 : passe malgre un erreur d'orthographe,et une absence de type
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit passer.
+   class A { 
+    proteted cense_etre_proteCted = 13; // Leve une erreur contextuelle mais pas d'erreur syntaxique
+    }
+}

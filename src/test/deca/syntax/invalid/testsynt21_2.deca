@@ -1,0 +1,15 @@
+// Description:
+//    Déclaration de classe avec attribut  test US21-
+//
+// Resultats:
+//    Ligne 13: Declaration d'une classe dans une classe
+// 
+// Historique:
+//    cree le 15/01/2026
+
+{
+   // Doit etre refuse.
+   class A { 
+     class B { };
+    }
+}

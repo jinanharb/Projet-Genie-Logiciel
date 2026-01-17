@@ -32,4 +32,3 @@ public  abstract class AbstractDeclParam extends Tree{
      */
     protected abstract void codeGenDeclParam(DecacCompiler compiler);
 }
-

@@ -1,9 +1,12 @@
 package fr.ensimag.deca.tree;
 
+import java.util.Iterator;
+
+import org.apache.log4j.Logger;
+
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.tools.IndentPrintStream;
-import org.apache.log4j.Logger;
 
 /**
  *
@@ -26,7 +29,10 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
      */
     void verifyListClass(DecacCompiler compiler) throws ContextualError {
         LOG.debug("verify listClass: start");
-        throw new UnsupportedOperationException("not yet implemented");
+        Iterator<AbstractDeclClass> clss = this.iterator();
+        while (clss.hasNext()){
+            clss.next().verifyClass(compiler);
+        }
         // LOG.debug("verify listClass: end");
     }
 
@@ -44,5 +50,13 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
         throw new UnsupportedOperationException("not yet implemented");
     }
 
+    /**
+     * Genere le code pour la liste des déclarations de classes.
+     */
+    public void codeGenListClass(DecacCompiler compiler) {
+        for (AbstractDeclClass c : getList()) {
+            c.codeGenDeclClass(compiler);
+        }
+    }
 
 }

@@ -32,4 +32,9 @@ public abstract class AbstractDeclClass extends Tree {
     protected abstract void verifyClassBody(DecacCompiler compiler)
             throws ContextualError;
 
+    /**
+     * Genere le code pour la déclaration de la classe.
+     */
+    protected abstract void codeGenDeclClass(DecacCompiler compiler);
+
 }
