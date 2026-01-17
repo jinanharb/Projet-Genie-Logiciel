@@ -1,11 +1,14 @@
 package fr.ensimag.deca.tree;
 
 import java.io.PrintStream;
+import java.util.HashMap;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
+import fr.ensimag.deca.context.MethodDefinition;
 import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.ExpDefinition;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
@@ -88,14 +91,14 @@ public class DeclClass extends AbstractDeclClass {
     protected void codeGenVtable(DecacCompiler compiler){
         //on recupere l offeset avec lequel on va commence a empiler
         int k = compiler.getOffsetVtable();
-        int nbrmethods = ClassName.getNumberOfMethods();
-        ClassName.setVtable(k);
+        int nbrmethods = className.getClassDefinition().getNumberOfMethods();
+        className.getClassDefinition().setVtable(k);
 
     
         //generation de la table de methode de la table actuelle
         // la classe doit avoir un indice k qui va me permettre de commencer l empilement de la pile
         //on recupere d abord la super classe 
-        ClassDefinition superClass = ClassName.getSuperClass();
+        ClassDefinition superClass = className.getClassDefinition().getSuperClass();
         //on recupere l addresse de la table de methode de la super classe 
         int k_super= superClass.getVtable();
         //stocker l adresse de la vtable de la classe mere dans le dernier GB libre
@@ -105,7 +108,7 @@ public class DeclClass extends AbstractDeclClass {
 
         //on remplie la table des methodes maintenant avec les methodes contenue dans la classe 
         //pour cela on va utiliser le dictionnaire environnement exp
-        EnvironmentExp classMembers=ClassName.getMembers().AllMembers();
+        HashMap<Symbol, ExpDefinition> classMembers=className.getClassDefinition().getMembers().AllMembers();
         for ( ExpDefinition exp : classMembers.values()){
             //je recupere l indice de la methode puis je la range dans sa place dans le GB
             if(exp.isMethod()){

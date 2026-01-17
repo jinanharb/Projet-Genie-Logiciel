@@ -137,7 +137,7 @@ public class Program extends AbstractProgram {
 
             //code des methodes
             for(AbstractDeclMethod method : c.getMethods().getList()){
-                method.codeGenDeclMethod(compiler , c.getClassName());
+                method.codeGenDeclMethod(compiler , c.getClassName().getClassDefinition());
             }
 
 
