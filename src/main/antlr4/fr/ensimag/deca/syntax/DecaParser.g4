@@ -485,34 +485,55 @@ ident returns[AbstractIdentifier tree]
 /****     Class related rules     ****/
 
 list_classes returns[ListDeclClass tree]
+@init {
+    tree = new ListDeclClass();
+}
     :
       (c1=class_decl {
+        $tree.add($c1.tree)
         }
       )*
     ;
 
-class_decl
-    : CLASS name=ident superclass=class_extension OBRACE class_body CBRACE {
-        }
+class_decl returns[AbstractDeclClass tree]
+@init {
+}
+    : CLASS name=ident superclass=class_extension OBRACE class_body CBRACE
+    {
+        $tree = new DeclClass($name.tree, $superclass.tree, $class_body.fields, $class_body.methods);
+        setLocation($tree, $name.start);
+    }
     ;
+
 
 class_extension returns[AbstractIdentifier tree]
     : EXTENDS ident {
+        $tree = $ident.tree;
         }
     | /* epsilon */ {
+        $tree = new Identifier();
         }
     ;
 
-class_body
-    : (m=decl_method {
+class_body returns[ListDeclField fields, ListDeclMethod methods]
+@init {
+    ListDeclField fields = new ListDeclField();
+    ListDeclMethod methods = new ListDeclMethod();
+}
+    : (
+        f=decl_field_set {
+            fields.add($f.tree);
         }
-      | decl_field_set
+      | m=decl_method {
+            methods.add($m.tree);
+        }
       )*
     ;
 
-decl_field_set
-    : v=visibility t=type list_decl_field
-      SEMI
+decl_field_set returns[AbstractIdentifier tree]
+    : v=visibility t=type l=list_decl_field[$t.tree] SEMI {
+        $tree = $l.tree;
+    }
     ;
 
 visibility
@@ -522,35 +543,63 @@ visibility
         }
     ;
 
-list_decl_field
-    : dv1=decl_field
-        (COMMA dv2=decl_field
+list_decl_field [AbstractIdentifier t] returns[ListDeclField tree]
+    : dv1=decl_field[$t.tree] {
+        $tree = new ListDeclField();
+        $tree.add($dv1.tree);
+    }
+        (COMMA dv2=decl_field[$t.tree] {
+            $tree.add($dv2.tree)
+        }
       )*
     ;
 
-decl_field
+decl_field [AbstractIdentifier t] returns[DeclField tree]
     : i=ident {
+        assert($i.tree != null);
+        AbstractInitialization init = new NoInitialization();
         }
       (EQUALS e=expr {
+        assert($e.tree != null);
+        init = new Initalization($e.tree);
         }
       )? {
+        tree = new DeclField($t.tree, $i.tree, init);
+        setLocation($tree, $i.start);
         }
     ;
 
-decl_method
+decl_method returns[AbstractDeclMethod tree]
 @init {
 }
     : type ident OPARENT params=list_params CPARENT (block {
+        assert($type.tree != null);
+        assert($ident.tree != null); 
+        assert($params.tree != null);
+        assert($block.decls != null);
+        assert($block.insts != null);
+        tree = new DeclMethod($type.tree, $ident.tree, $params.tree, $block.decls, $block.insts);
         }
       | ASM OPARENT code=multi_line_string CPARENT SEMI {
+        assert($type.tree != null);
+        assert($ident.tree != null); 
+        assert($params.tree != null);
+        assert($code.text != null);
+        assert($code.location != null);
+        tree = new DeclMethodAsm($type.tree, $ident.tree, $params.tree, $code.text, $code.location);
         }
       ) {
+        setLocation($tree, $type.start);
         }
     ;
 
-list_params
+list_params returns[ListDeclParam tree]
     : (p1=param {
+        tree = new ListDeclParam();
+        $tree.add($p1.tree);
+
         } (COMMA p2=param {
+            $tree.add($p2.tree);
         }
       )*)?
     ;
@@ -566,7 +615,11 @@ multi_line_string returns[String text, Location location]
         }
     ;
 
-param
+param returns[DeclParam tree]
     : type ident {
+        assert($type.tree != null);
+        assert($ident.tree != null);
+        tree = new DeclParam($type.tree, $ident.tree);
+
         }
     ;
