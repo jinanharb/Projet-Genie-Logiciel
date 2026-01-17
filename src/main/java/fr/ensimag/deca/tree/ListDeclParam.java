@@ -6,6 +6,7 @@ import org.apache.log4j.Logger;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.tools.IndentPrintStream;
 
 public class ListDeclParam extends TreeList<AbstractDeclParam>  {
@@ -34,12 +35,12 @@ public class ListDeclParam extends TreeList<AbstractDeclParam>  {
     /**
      * Pass 3 of [SyntaxeContextuelle]
      */
-    void verifyListDeclParam3(DecacCompiler compiler) 
+    void verifyListDeclParam3(DecacCompiler compiler, EnvironmentExp envParam) 
         throws ContextualError {
         LOG.debug("verify listDeclParam: start");
         Iterator<AbstractDeclParam> params = this.iterator();
         while (params.hasNext()){
-            params.next().verifyDeclParam3(compiler);
+            params.next().verifyDeclParam3(compiler,envParam);
         }
         // LOG.debug("verify listDeclParam: end");
     }
