@@ -13,6 +13,8 @@ import fr.ensimag.ima.pseudocode.instructions.ADDSP;
 import fr.ensimag.ima.pseudocode.instructions.BOV;
 import fr.ensimag.ima.pseudocode.instructions.ERROR;
 import fr.ensimag.ima.pseudocode.instructions.HALT;
+import fr.ensimag.ima.pseudocode.instructions.POP;
+import fr.ensimag.ima.pseudocode.instructions.PUSH;
 import fr.ensimag.ima.pseudocode.instructions.TSTO;
 import fr.ensimag.ima.pseudocode.instructions.WNL;
 import fr.ensimag.ima.pseudocode.instructions.WSTR;
@@ -74,11 +76,11 @@ public class Program extends AbstractProgram {
         //partie principale
         int d1 ;//pour la taille max de la pille de tout le programme 
         int d2 ;//tables des methodes + variables globales
-        compiler.addInstruction(new TSTO(d1));
+        compiler.addInstruction(new TSTO(200));
         //BOV pile_pleine
         compiler.addInstruction(new BOV(new Label("pile_pleine")));
         //ADDSP : table des methodes + variables Globales
-        compiler.addInstruction(new ADDSP(d2));
+        compiler.addInstruction(new ADDSP(10));
 
                     //on reserve un espace memoire pour la classe object 
         compiler.setOffsetVtable(3);
@@ -117,7 +119,7 @@ public class Program extends AbstractProgram {
         for(AbstractDeclClass c : classes.getList() ){
             //code de l initialisation des champs
             int d3;//taille max de la pile du bloc
-            compiler.addInstruction(new TSTO(d1));
+            compiler.addInstruction(new TSTO(100));
             compiler.addInstruction(new BOV(new Label("pile_pleine")));
                 //code de la sauvegarde des registres 
             int max = compiler.getRegisterController().getMaxUsedRegister();
@@ -127,7 +129,7 @@ public class Program extends AbstractProgram {
 
                 //code de l initialisation des champs
             compiler.addLabel(new Label("init" + "nom_de_la_classe"));
-            c.codeGenInit(compiler); 
+            c.codeGenDeclClass(compiler); 
 
                 //code de la restauration des registres
             RestoringRegisters(compiler, max);

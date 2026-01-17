@@ -43,5 +43,7 @@ public abstract class AbstractDeclMethod extends Tree {
      */
     protected abstract void codeGenDeclMethod(DecacCompiler compiler , ClassDefinition ParentClass);
 
+    protected abstract void codeGenDeclMethod(DecacCompiler compiler);
+
     
 }

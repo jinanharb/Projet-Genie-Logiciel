@@ -14,7 +14,7 @@ public abstract class AbstractDeclClass extends Tree {
 
 
     public abstract ListDeclMethod getMethods();
-    public abstract ClassDefinition getClassName();
+    public abstract AbstractIdentifier getClassName();
 
 
     /**
@@ -47,5 +47,7 @@ public abstract class AbstractDeclClass extends Tree {
 
     protected void codeGenVtable(DecacCompiler compiler){
 
+
+}
 
 }

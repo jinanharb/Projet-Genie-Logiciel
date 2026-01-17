@@ -37,8 +37,8 @@ public class DeclClass extends AbstractDeclClass {
         return this.methods;
     }
     @Override
-    public ClassDefinition getClassName(){
-        return this.ClassName;
+    public AbstractIdentifier getClassName(){
+        return this.className;
     }
 
     public DeclClass(AbstractIdentifier className, AbstractIdentifier superClass, ListDeclField fields, ListDeclMethod methods) {
