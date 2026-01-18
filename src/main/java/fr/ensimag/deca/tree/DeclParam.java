@@ -7,8 +7,11 @@ import org.apache.commons.lang.Validate;
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
+import fr.ensimag.deca.context.ExpDefinition;
+import fr.ensimag.deca.context.ParamDefinition;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
 public class DeclParam extends AbstractDeclParam {
     
@@ -24,12 +27,28 @@ public class DeclParam extends AbstractDeclParam {
     @Override
     protected Type verifyDeclParam2(DecacCompiler compiler)
         throws ContextualError{
-        throw new UnsupportedOperationException("not yet implemented");
+        Type typeParam = this.type.verifyType3(compiler);
+            //Ajouter la condition typereturn != void
+            if (typeParam.isVoid()){
+                throw new ContextualError("Le parametre " + paramName.getName() + " ne peut pas être de type void", this.getLocation());
+            }
+        return typeParam;
     }
 
     @Override  
     protected void verifyDeclParam3(DecacCompiler compiler, EnvironmentExp envParams)
-    throws ContextualError{};
+    throws ContextualError{
+        Type typeReturn = this.type.verifyType3(compiler);
+        Symbol nameReturn = compiler.createSymbol(this.paramName.getName().getName());
+        //Ajouter la definition name -> (param,type) à envParams 
+        ExpDefinition def = new ParamDefinition(typeReturn, this.getLocation());
+        try {
+            envParams.declare(nameReturn, def);
+        } catch (EnvironmentExp.DoubleDefException doubleDef) {
+            throw new ContextualError("Le parametre " + nameReturn +" est déja déclaré", this.getLocation());
+        }
+        paramName.setDefinition(def);
+    }
    
 
     @Override

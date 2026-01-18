@@ -24,12 +24,17 @@ public class MethodBody extends AbstractMethodBody {
         this.insts = insts;
     }
     @Override    
-    protected void verifyMethodBody3(DecacCompiler compiler, EnvironmentExp localEnv,
+    protected void verifyMethodBody3(DecacCompiler compiler,
         EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
-    ) throws ContextualError{};
+    ) throws ContextualError{
+
+        this.declVariables.verifyListDeclVariable3(compiler, envParams, currentClass);
+        this.insts.verifyListInst3(compiler, envParams, currentClass, returnType);
+        
+    }
 
     @Override
-    protected void codeGenMethodBody(DecacCompiler compiler){};
+    protected void codeGenMethodBody(DecacCompiler compiler){}
 
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {

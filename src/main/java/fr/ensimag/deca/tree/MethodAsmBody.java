@@ -20,7 +20,7 @@ public class MethodAsmBody extends AbstractMethodBody{
         }
     
     @Override    
-    protected void verifyMethodBody3(DecacCompiler compiler, EnvironmentExp localEnv,
+    protected void verifyMethodBody3(DecacCompiler compiler,
         EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
     ) throws ContextualError{};
 

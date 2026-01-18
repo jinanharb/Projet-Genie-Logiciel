@@ -18,12 +18,6 @@ public abstract class AbstractMethodBody extends Tree {
     /**
      * Implements non-terminal "method_body" of [SyntaxeContextuelle] in pass 3 
      * @param compiler contains "env_types" attribute
-     * @param localEnv
-     *   its "parentEnvironment" corresponds to the "env_exp_sup" attribute
-     *   in precondition, its "current" dictionary corresponds to 
-     *      the "env_exp" attribute
-     *   in postcondition, its "current" dictionary corresponds to 
-     *      the synthetized attribute
      * @param envParams 
      *   corresponds to the "env_exp_params" attribute     
      * @param currentClass 
@@ -31,7 +25,7 @@ public abstract class AbstractMethodBody extends Tree {
      * @param returnType
      *   corresponds to the "return" attribute 
      */    
-    protected abstract void verifyMethodBody3(DecacCompiler compiler, EnvironmentExp localEnv,
+    protected abstract void verifyMethodBody3(DecacCompiler compiler, 
         EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
     ) throws ContextualError;
 }

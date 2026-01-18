@@ -7,7 +7,6 @@ import org.apache.log4j.Logger;
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ContextualError;
-import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.tools.IndentPrintStream;
 
 public class ListDeclField extends TreeList<AbstractDeclField> {
@@ -36,11 +35,11 @@ public class ListDeclField extends TreeList<AbstractDeclField> {
     /**
      * Pass 3 of [SyntaxeContextuelle]
      */
-    void verifyListDeclField3(DecacCompiler compiler, EnvironmentExp localEnv, ClassDefinition currentClass) throws ContextualError {
+    void verifyListDeclField3(DecacCompiler compiler, ClassDefinition currentClass) throws ContextualError {
         LOG.debug("verify listDeclField: start");
         Iterator<AbstractDeclField> fields = this.iterator();
         while (fields.hasNext()){
-            fields.next().verifyDeclField3(compiler, localEnv, currentClass);
+            fields.next().verifyDeclField3(compiler, currentClass);
         }
         // LOG.debug("verify listClass: end");
     }

@@ -24,12 +24,12 @@ public class ListDeclMethod extends TreeList<AbstractDeclMethod>{
     /*
      * Pass 2 of [SyntaxeContextuelle]
      */
-    void verifyListDeclMethod2(DecacCompiler compiler, ClassDefinition superClass) 
+    void verifyListDeclMethod2(DecacCompiler compiler, ClassDefinition superClass, ClassDefinition currentClass) 
         throws ContextualError {
         LOG.debug("verify listDeclMethod: start");
         Iterator<AbstractDeclMethod> methods = this.iterator();
         while (methods.hasNext()){
-            methods.next().verifyDeclMethod2(compiler, superClass);
+            methods.next().verifyDeclMethod2(compiler, superClass, currentClass);
         }
         // LOG.debug("verify listDeclMethod: end");
     }
@@ -37,12 +37,12 @@ public class ListDeclMethod extends TreeList<AbstractDeclMethod>{
     /**
      * Pass 3 of [SyntaxeContextuelle]
      */
-    void verifyListDeclMethod3(DecacCompiler compiler, EnvironmentExp localEnv, ClassDefinition currentClass)
+    void verifyListDeclMethod3(DecacCompiler compiler,ClassDefinition currentClass)
         throws ContextualError {
         LOG.debug("verify listDeclMethod: start");
         Iterator<AbstractDeclMethod> methods = this.iterator();
         while (methods.hasNext()){
-            methods.next().verifyDeclMethod3(compiler, localEnv, currentClass);
+            methods.next().verifyDeclMethod3(compiler,currentClass);
         }
         // LOG.debug("verify listDeclMethod: end");
     }

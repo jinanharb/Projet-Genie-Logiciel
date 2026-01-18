@@ -8,8 +8,11 @@ import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
+import fr.ensimag.deca.context.ExpDefinition;
 import fr.ensimag.deca.context.FieldDefinition;
+import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.deca.tools.SymbolTable.Symbol;
 import fr.ensimag.ima.pseudocode.Register;
 import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.STORE;
@@ -19,25 +22,61 @@ public class DeclField extends AbstractDeclField{
     final private AbstractIdentifier type;
     final private AbstractIdentifier fieldName;
     final private AbstractInitialization initialization;
+    final private Visibility visibility;
 
-    public DeclField(AbstractIdentifier type, AbstractIdentifier fieldName, AbstractInitialization initialization) {
+    public DeclField(AbstractIdentifier type, AbstractIdentifier fieldName, AbstractInitialization initialization,
+        Visibility visibility) {
         Validate.notNull(type);
         Validate.notNull(fieldName);
         Validate.notNull(initialization);
         this.type = type;
         this.fieldName = fieldName;
         this.initialization = initialization;
+        this.visibility = visibility;
     }
 
     @Override
     protected void verifyDeclField2(DecacCompiler compiler,
         ClassDefinition superClass, ClassDefinition currentClass)
-        throws ContextualError{};
+        throws ContextualError{
+            Type typeReturn = this.type.verifyType3(compiler);
+                //Ajouter la condition typereturn != void
+                if (typeReturn.isVoid()){
+                    throw new ContextualError("Le champ " + fieldName.getName() + " ne peut pas être de type void", this.getLocation());
+                }
+                Symbol nameReturn = compiler.createSymbol(this.fieldName.getName().getName());
+
+                ExpDefinition superDef = superClass.getMembers().get(fieldName.getName());
+
+                if (superDef != null && !superDef.isField()){
+                    throw new ContextualError( "Le champ " + fieldName.getName()+ " masque une methode heritee", this.getLocation());
+                }
+
+                int index;
+
+                if (superDef != null && superDef.isField()){
+                    index = ((FieldDefinition) superDef).getIndex();
+                } else {
+                    index = currentClass.getNumberOfFields();
+                    currentClass.incNumberOfFields();
+                }
+                //Ajouter la definition name -> (field(visib, class ),type) à members 
+                FieldDefinition def = new FieldDefinition(typeReturn, this.getLocation(), visibility, currentClass, index);
+                try {
+                    currentClass.getMembers().declare(nameReturn, def);
+                } catch (EnvironmentExp.DoubleDefException doubleDef) {
+                    throw new ContextualError("Le champ " + nameReturn +" est déja déclaré", this.getLocation());
+                }
+                fieldName.setDefinition(def);
+        }
 
     @Override
-    protected void verifyDeclField3(DecacCompiler compiler,
-        EnvironmentExp localEnv, ClassDefinition currentClass)
-        throws ContextualError{};
+    protected void verifyDeclField3(DecacCompiler compiler, ClassDefinition currentClass)
+        throws ContextualError{
+            Type typeField = this.type.verifyType3(compiler);
+            this.initialization.verifyInitialization3(compiler, typeField, currentClass.getMembers(), currentClass);
+            
+        }
 
     @Override
     protected void codeGenDeclField(DecacCompiler compiler){

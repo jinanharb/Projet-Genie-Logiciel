@@ -35,12 +35,12 @@ public class ListDeclParam extends TreeList<AbstractDeclParam>  {
     /**
      * Pass 3 of [SyntaxeContextuelle]
      */
-    void verifyListDeclParam3(DecacCompiler compiler) 
+    void verifyListDeclParam3(DecacCompiler compiler,EnvironmentExp envParams) 
         throws ContextualError {
         LOG.debug("verify listDeclParam: start");
         Iterator<AbstractDeclParam> params = this.iterator();
         while (params.hasNext()){
-            params.next().verifyDeclParam3(compiler);
+            params.next().verifyDeclParam3(compiler, envParams);
         }
         // LOG.debug("verify listDeclParam: end");
     }

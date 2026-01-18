@@ -23,5 +23,16 @@ public class Signature {
     public int size() {
         return args.size();
     }
-
+    
+    public boolean sameSignature(Signature otherSignature){
+        if (otherSignature == null || this.size() != otherSignature.size()){
+            return false;
+        }
+        for (int i = 0; i < this.size(); i++){
+            if (!this.paramNumber(i).sameType(otherSignature.paramNumber(i))){
+                return false;
+            }
+        }
+        return true;
+    }
 }

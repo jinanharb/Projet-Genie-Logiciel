@@ -6,6 +6,7 @@ import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.TypeDefinition;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
@@ -39,14 +40,29 @@ public class DeclClass extends AbstractDeclClass {
         //On recupere Object
         ClassType objectType = compiler.environmentType.OBJECT;
         ClassDefinition objectDef = objectType.getDefinition();
+        
+        // On definit Object comme superclasse si necessaire
+        ClassDefinition superDef;
+        if (this.superClass == null){
+            superDef = objectDef;
+            this.superClass = new Identifier(objectType.getName());
+        } else {
+            TypeDefinition superDefType = compiler.environmentType.defOfType(this.superClass.getName());
+            if (superDefType == null){
+                throw new ContextualError("La superclasse " + this.superClass.getName() + " n'est pas definie",
+                    this.superClass.getLocation());
+            }
+            ClassType superClassType = superDefType.getType().
+            asClassType("La superclasse " + superClass.getName()+ " n'est pas une classe",
+             this.superClass.getLocation()); 
+            superDef = superClassType.getDefinition();
+        }
+        this.superClass.setDefinition(superDef);
 
         // On cree la classe
         Symbol classSymb = compiler.createSymbol(this.className.getName().getName());
-        ClassType myclassType = new ClassType(classSymb, this.getLocation(), objectDef);
+        ClassType myclassType = new ClassType(classSymb, this.getLocation(), superDef);
         ClassDefinition classDef = myclassType.getDefinition();
-
-        // On definit Object comme superclasse
-        this.superClass.setDefinition(objectDef);
 
         // On ajoute la classe a l'environnement des types
         compiler.environmentType.declareClass(classSymb, classDef);
@@ -56,12 +72,19 @@ public class DeclClass extends AbstractDeclClass {
     @Override
     protected void verifyClassMembers(DecacCompiler compiler)
             throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        ClassDefinition currentClass = className.getClassDefinition();
+        ClassDefinition superClss = currentClass.getSuperClass();
+
+        this.fields.verifyListDeclField2(compiler, superClss, currentClass);
+        this.methods.verifyListDeclMethod2(compiler, superClss);
     }
     
     @Override
     protected void verifyClassBody(DecacCompiler compiler) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        ClassDefinition currentClass = className.getClassDefinition();
+
+        this.fields.verifyListDeclField3(compiler, currentClass);
+        this.methods.verifyListDeclMethod3(compiler, currentClass);
     }
 
     @Override
