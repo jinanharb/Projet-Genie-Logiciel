@@ -26,6 +26,7 @@ public class New extends AbstractExpr{
                 if (!typeOfClass.isClass()){
                     throw new ContextualError(className.getName()+" n'est pas une classe", this.getLocation());
                 }
+                this.setType(typeOfClass);
                 return typeOfClass;
             }
 

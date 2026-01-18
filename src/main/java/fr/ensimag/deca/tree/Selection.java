@@ -6,6 +6,7 @@ import org.apache.commons.lang.Validate;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
+import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.FieldDefinition;
@@ -26,8 +27,36 @@ public class Selection extends AbstractLValue {
     @Override
     public Type verifyExpr3(DecacCompiler compiler, EnvironmentExp localEnv,
             ClassDefinition currentClass) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
-    }
+        Type exprType = this.expr.verifyExpr3(compiler, localEnv, currentClass);
+        if (!exprType.isClass()){
+            throw new ContextualError("L'expression " + expr + " n'est pas une classe", this.getLocation());
+        }
+        ClassDefinition class2 = ((ClassType) exprType).getDefinition(); 
+          
+        
+        if (class2.getMembers().get(i.getName()) == null){
+            throw new ContextualError("Le champ "+ i.getName()+ " n'est pas defini dans le classe " + class2,
+        this.getLocation());
+        }
+
+        FieldDefinition fieldDef = class2.getMembers().get(i.getName()).asFieldDefinition(i.getName() + " n'est pas un champ", this.getLocation());
+        i.setDefinition(fieldDef);
+        Visibility fieldVisib = this.i.getFieldDefinition().getVisibility();
+
+        if (fieldVisib == Visibility.PROTECTED){
+            if (!((ClassType) exprType).isSubClassOf(currentClass.getType())){
+                throw new ContextualError("La classe n'est pas un sous-type de" + currentClass, this.getLocation()); 
+            }
+
+            ClassDefinition containingClass = i.getFieldDefinition().getContainingClass();
+            if (!currentClass.getType().isSubClassOf(containingClass.getType())){
+                throw new ContextualError("Le champ " + i.getName() +" ne peut pas etre accede par " + currentClass,
+            this.getLocation());
+            }
+        }
+        this.setType(fieldDef.getType());
+        return fieldDef.getType();
+    }   
 
     @Override
     protected void codeGenExpr(DecacCompiler compiler, fr.ensimag.ima.pseudocode.GPRegister register) {

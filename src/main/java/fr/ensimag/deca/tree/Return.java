@@ -21,6 +21,10 @@ public class Return extends AbstractInst{
    public void verifyInst3(DecacCompiler compiler,
       EnvironmentExp localEnv, ClassDefinition currentClass, 
       Type returnType) throws ContextualError{
+            if (returnType.isVoid()){
+                throw new ContextualError("Le type de retour ne peut pas etre void", this.getLocation());
+            }
+            this.rValue.verifyRValue3(compiler, localEnv, currentClass, returnType);
       }
 
   @Override
