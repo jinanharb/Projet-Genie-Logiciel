@@ -1,0 +1,25 @@
+// Test 10: If inside while
+{
+    int i = 0;
+    int even = 0;
+    int odd = 0;
+    while (i < 5) {
+        // Simple even/odd check without modulo
+        if (i == 0) {
+            even = even + 1;
+        } else {
+            if (i == 2) {
+                even = even + 1;
+            } else {
+                if (i == 4) {
+                    even = even + 1;
+                } else {
+                    odd = odd + 1;
+                }
+            }
+        }
+        i = i + 1;
+    }
+    println(even);  // Should print 3
+    println(odd);   // Should print 2
+}

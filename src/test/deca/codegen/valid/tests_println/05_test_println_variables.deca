@@ -1,0 +1,7 @@
+// Test: println with variables
+{
+    int x = 10;
+    float f = 3.5;
+    println(x);
+    println(f);
+}

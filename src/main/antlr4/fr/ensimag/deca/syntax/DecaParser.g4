@@ -534,31 +534,33 @@ class_body returns[ListDeclField fields, ListDeclMethod methods]
     ;
 
 decl_field_set returns[ListDeclField tree]
-    : visibility t=type l=list_decl_field[$t.tree] SEMI {
+    : v=visibility t=type l=list_decl_field[$t.tree, $v.tree] SEMI {
         $tree = $l.tree;
     }
     ;
 
-
-visibility
+visibility returns[Visibility tree]
     : /* epsilon */ {
-        }
+        $tree = Visibility.PUBLIC;
+    }
     | PROTECTED {
-        }
+        $tree = Visibility.PROTECTED;
+    }
     ;
 
-list_decl_field [AbstractIdentifier t] returns[ListDeclField tree]
-    : dv1=decl_field[$t] {
+
+list_decl_field [AbstractIdentifier t, Visibility v] returns[ListDeclField tree]
+    : dv1=decl_field[$t, $v] {
         $tree = new ListDeclField();
         $tree.add($dv1.tree);
     }
-        (COMMA dv2=decl_field[$t] {
+        (COMMA dv2=decl_field[$t, $v] {
             $tree.add($dv2.tree);
         }
       )*
     ;
 
-decl_field [AbstractIdentifier t] returns[DeclField tree]
+decl_field [AbstractIdentifier t, Visibility v] returns[DeclField tree]
 @init {
     AbstractInitialization init = new NoInitialization();
 }
@@ -567,7 +569,7 @@ decl_field [AbstractIdentifier t] returns[DeclField tree]
           init = new Initialization($e.tree);
       })?
       {
-          $tree = new DeclField($t, $i.tree, init);
+          $tree = new DeclField($t, $v, $i.tree, init);
           setLocation($tree, $i.start);
       }
     ;

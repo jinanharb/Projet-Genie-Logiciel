@@ -2719,12 +2719,13 @@ public class DecaParser extends AbstractDecaParser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class Decl_field_setContext extends ParserRuleContext {
 		public ListDeclField tree;
+		public VisibilityContext v;
 		public TypeContext t;
 		public List_decl_fieldContext l;
+		public TerminalNode SEMI() { return getToken(DecaParser.SEMI, 0); }
 		public VisibilityContext visibility() {
 			return getRuleContext(VisibilityContext.class,0);
 		}
-		public TerminalNode SEMI() { return getToken(DecaParser.SEMI, 0); }
 		public TypeContext type() {
 			return getRuleContext(TypeContext.class,0);
 		}
@@ -2744,11 +2745,11 @@ public class DecaParser extends AbstractDecaParser {
 			enterOuterAlt(_localctx, 1);
 			{
 			setState(494);
-			visibility();
+			((Decl_field_setContext)_localctx).v = visibility();
 			setState(495);
 			((Decl_field_setContext)_localctx).t = type();
 			setState(496);
-			((Decl_field_setContext)_localctx).l = list_decl_field(((Decl_field_setContext)_localctx).t.tree);
+			((Decl_field_setContext)_localctx).l = list_decl_field(((Decl_field_setContext)_localctx).t.tree, ((Decl_field_setContext)_localctx).v.tree);
 			setState(497);
 			match(SEMI);
 
@@ -2769,6 +2770,7 @@ public class DecaParser extends AbstractDecaParser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class VisibilityContext extends ParserRuleContext {
+		public Visibility tree;
 		public TerminalNode PROTECTED() { return getToken(DecaParser.PROTECTED, 0); }
 		public VisibilityContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -2787,7 +2789,8 @@ public class DecaParser extends AbstractDecaParser {
 				enterOuterAlt(_localctx, 1);
 				{
 
-				        
+				        ((VisibilityContext)_localctx).tree =  Visibility.PUBLIC;
+				    
 				}
 				break;
 			case PROTECTED:
@@ -2796,7 +2799,8 @@ public class DecaParser extends AbstractDecaParser {
 				setState(501);
 				match(PROTECTED);
 
-				        
+				        ((VisibilityContext)_localctx).tree =  Visibility.PROTECTED;
+				    
 				}
 				break;
 			default:
@@ -2817,6 +2821,7 @@ public class DecaParser extends AbstractDecaParser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class List_decl_fieldContext extends ParserRuleContext {
 		public AbstractIdentifier t;
+		public Visibility v;
 		public ListDeclField tree;
 		public Decl_fieldContext dv1;
 		public Decl_fieldContext dv2;
@@ -2831,22 +2836,23 @@ public class DecaParser extends AbstractDecaParser {
 			return getToken(DecaParser.COMMA, i);
 		}
 		public List_decl_fieldContext(ParserRuleContext parent, int invokingState) { super(parent, invokingState); }
-		public List_decl_fieldContext(ParserRuleContext parent, int invokingState, AbstractIdentifier t) {
+		public List_decl_fieldContext(ParserRuleContext parent, int invokingState, AbstractIdentifier t, Visibility v) {
 			super(parent, invokingState);
 			this.t = t;
+			this.v = v;
 		}
 		@Override public int getRuleIndex() { return RULE_list_decl_field; }
 	}
 
-	public final List_decl_fieldContext list_decl_field(AbstractIdentifier t) throws RecognitionException {
-		List_decl_fieldContext _localctx = new List_decl_fieldContext(_ctx, getState(), t);
+	public final List_decl_fieldContext list_decl_field(AbstractIdentifier t,Visibility v) throws RecognitionException {
+		List_decl_fieldContext _localctx = new List_decl_fieldContext(_ctx, getState(), t, v);
 		enterRule(_localctx, 62, RULE_list_decl_field);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
 			setState(505);
-			((List_decl_fieldContext)_localctx).dv1 = decl_field(_localctx.t);
+			((List_decl_fieldContext)_localctx).dv1 = decl_field(_localctx.t, _localctx.v);
 
 			        ((List_decl_fieldContext)_localctx).tree =  new ListDeclField();
 			        _localctx.tree.add(((List_decl_fieldContext)_localctx).dv1.tree);
@@ -2860,7 +2866,7 @@ public class DecaParser extends AbstractDecaParser {
 				setState(507);
 				match(COMMA);
 				setState(508);
-				((List_decl_fieldContext)_localctx).dv2 = decl_field(_localctx.t);
+				((List_decl_fieldContext)_localctx).dv2 = decl_field(_localctx.t, _localctx.v);
 
 				            _localctx.tree.add(((List_decl_fieldContext)_localctx).dv2.tree);
 				        
@@ -2886,6 +2892,7 @@ public class DecaParser extends AbstractDecaParser {
 	@SuppressWarnings("CheckReturnValue")
 	public static class Decl_fieldContext extends ParserRuleContext {
 		public AbstractIdentifier t;
+		public Visibility v;
 		public DeclField tree;
 		public IdentContext i;
 		public ExprContext e;
@@ -2897,15 +2904,16 @@ public class DecaParser extends AbstractDecaParser {
 			return getRuleContext(ExprContext.class,0);
 		}
 		public Decl_fieldContext(ParserRuleContext parent, int invokingState) { super(parent, invokingState); }
-		public Decl_fieldContext(ParserRuleContext parent, int invokingState, AbstractIdentifier t) {
+		public Decl_fieldContext(ParserRuleContext parent, int invokingState, AbstractIdentifier t, Visibility v) {
 			super(parent, invokingState);
 			this.t = t;
+			this.v = v;
 		}
 		@Override public int getRuleIndex() { return RULE_decl_field; }
 	}
 
-	public final Decl_fieldContext decl_field(AbstractIdentifier t) throws RecognitionException {
-		Decl_fieldContext _localctx = new Decl_fieldContext(_ctx, getState(), t);
+	public final Decl_fieldContext decl_field(AbstractIdentifier t,Visibility v) throws RecognitionException {
+		Decl_fieldContext _localctx = new Decl_fieldContext(_ctx, getState(), t, v);
 		enterRule(_localctx, 64, RULE_decl_field);
 
 		    AbstractInitialization init = new NoInitialization();
@@ -2932,7 +2940,7 @@ public class DecaParser extends AbstractDecaParser {
 			}
 
 
-			          ((Decl_fieldContext)_localctx).tree =  new DeclField(_localctx.t, ((Decl_fieldContext)_localctx).i.tree, init);
+			          ((Decl_fieldContext)_localctx).tree =  new DeclField(_localctx.t, _localctx.v, ((Decl_fieldContext)_localctx).i.tree, init);
 			          setLocation(_localctx.tree, (((Decl_fieldContext)_localctx).i!=null?(((Decl_fieldContext)_localctx).i.start):null));
 			      
 			}
