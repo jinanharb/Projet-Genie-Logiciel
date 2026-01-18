@@ -24,6 +24,12 @@ public class DeclParam extends AbstractDeclParam {
         this.type = type;
         this.paramName = paramName;
     }
+
+    @Override
+    public AbstractIdentifier getParamName(){
+        return this.paramName;
+    }
+
     @Override
     protected Type verifyDeclParam2(DecacCompiler compiler)
         throws ContextualError{

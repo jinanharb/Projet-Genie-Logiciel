@@ -16,6 +16,26 @@ import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
+import fr.ensimag.deca.CompilerOptions;
+import fr.ensimag.deca.tools.SymbolTable;
+import fr.ensimag.ima.pseudocode.DAddr;
+import fr.ensimag.ima.pseudocode.Label;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.TSTO;
+import fr.ensimag.ima.pseudocode.instructions.WNL;
+import fr.ensimag.ima.pseudocode.instructions.WSTR;
+import fr.ensimag.ima.pseudocode.instructions.ADDSP;
+import fr.ensimag.ima.pseudocode.instructions.BOV;
+import fr.ensimag.ima.pseudocode.instructions.POP;
+import fr.ensimag.ima.pseudocode.instructions.PUSH;
+import fr.ensimag.ima.pseudocode.instructions.ERROR;
+import fr.ensimag.ima.pseudocode.instructions.RTS;
+import fr.ensimag.ima.pseudocode.instructions.SUBSP;
+import fr.ensimag.ima.pseudocode.DAddr;
+
+
+
 public class DeclMethod extends AbstractDeclMethod {
     
     private AbstractIdentifier typeReturn;
@@ -99,7 +119,72 @@ public class DeclMethod extends AbstractDeclMethod {
     }
     
     @Override
-    protected void codeGenDeclMethod(DecacCompiler compiler){};
+    protected void codeGenDeclMethod(DecacCompiler compiler , ClassDefinition ParentClass){
+
+        //preparation de methodBody set les addresses des parametres de la method
+        int index = -3 ; 
+        for(AbstractDeclParam param : declParams.getList()){
+            DAddr param_addr= new RegisterOffset(index, Register.LB);
+            param.getParamName().getExpDefinition().setOperand(param_addr);
+            index -- ;
+        }
+        //on cree d abord le label de la method
+            //code.nom_de_la_classe.nom_de_la_methode
+        String class_name= ParentClass.getType().toString(); 
+        String method_name= methodName.getName().toString() ;
+        Label method_label = new Label("code" + "." + class_name + "." + method_name) ;
+        //on set le label 
+        methodName.getMethodDefinition().setLabel(method_label);
+
+        int d1 ; //taille maximale de la pile
+        int d2 = methodBody.getNbrVariables() ; //nombre de variables locales
+        int max = compiler.getCompilerOptions().getRegisterNumber();
+        compiler.addInstruction(new TSTO(d2 + max + 5));
+        compiler.addInstruction(new BOV(new Label("pile_pleine")));
+        compiler.addInstruction(new ADDSP(d2));
+
+        //code de la sauvegarde des registres 
+        compiler.addComment("Sauvegarde des registres");
+        for(int i=2 ;i<=max ; i++){
+            compiler.addInstruction(new PUSH(Register.getR(i)));
+        }
+        compiler.getRegisterController().reset();
+        
+        //code de la methode
+        methodBody.codeGenMethodBody(compiler );
+
+        //message d erreur si on sort d une methode sans passer par un return 
+        if(!typeReturn.getType().isVoid()){
+            compiler.addComment("Error: sortie de la methode sans return");
+            compiler.addInstruction(new WSTR("sortie de la methode sans return"));
+            compiler.addInstruction(new WNL());
+            compiler.addInstruction(new ERROR());
+        }
+
+        
+
+        //Label de fin de methode
+        
+        Label fin = new Label("fin" + "."+ class_name + "." + method_name);
+        compiler.addLabel(fin);
+
+        //code de la restauration des registres 
+        compiler.addComment("Restauration des registres");
+        compiler.getRegisterController().setNbrRegister(max);
+        for(int i=max ;i>=2 ; i--){
+            compiler.addInstruction(new POP(Register.getR(i)));
+        }
+
+        //on nettoie un peu 
+        compiler.addInstruction(new SUBSP(d2));
+        //return 
+        compiler.addInstruction(new RTS());
+
+
+
+        
+        
+    }
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {

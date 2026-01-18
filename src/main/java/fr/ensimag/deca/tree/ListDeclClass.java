@@ -58,6 +58,11 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
         }
     }
 
+    protected void codeGenVtable(DecacCompiler compiler){
+        for(AbstractDeclClass c : getList()){
+            c.codeGenVtable(compiler);
+        }
+    }
     /**
      * Genere le code pour la liste des déclarations de classes.
      */

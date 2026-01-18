@@ -7,10 +7,9 @@
 // Historique:
 //    cree le 15/01/2026
 
-{
+
    // Doit passer.
    class A { }
 
    class B { }
    class C {}
-}

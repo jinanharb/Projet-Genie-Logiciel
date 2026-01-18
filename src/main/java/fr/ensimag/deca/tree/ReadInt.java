@@ -20,6 +20,8 @@ import fr.ensimag.ima.pseudocode.instructions.RINT;
  */
 public class ReadInt extends AbstractReadExpr {
 
+    public ReadInt() {}
+
     @Override
     public Type verifyExpr3(DecacCompiler compiler, EnvironmentExp localEnv,
             ClassDefinition currentClass) throws ContextualError {

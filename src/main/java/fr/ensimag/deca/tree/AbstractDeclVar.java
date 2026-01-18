@@ -33,4 +33,5 @@ public abstract class AbstractDeclVar extends Tree {
      * Genere du code pour la déclaration (alloue et initialise la variable).
      */
     protected abstract void codeGenDeclVar(DecacCompiler compiler);
+    public abstract AbstractIdentifier getVarName() ;
 }

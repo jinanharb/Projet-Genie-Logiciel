@@ -41,6 +41,24 @@ public class DecacCompiler {
     private static final Logger LOG = Logger.getLogger(DecacCompiler.class);
     
 
+        private int offsetVtable;
+
+    public int getOffsetVtable(){
+        return offsetVtable;
+    }
+
+    public int IncOffsetVtable(){
+        this.offsetVtable+=1;
+        return offsetVtable;
+    }
+    public void setOffsetVtable(int a){
+        if(a<0){
+            throw new IllegalArgumentException("value must be greater than 0");
+        }
+        this.offsetVtable=a;
+    }
+ 
+
     private final RegisterController registerController ;
     /**
      * Portable newline character.
@@ -51,6 +69,7 @@ public class DecacCompiler {
         super();
         this.compilerOptions = compilerOptions;
         this.source = source;
+        this.offsetVtable=0;
         this.registerController = new RegisterController(compilerOptions.getRegisterNumber()-1);
     }
 
