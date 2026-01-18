@@ -1,0 +1,24 @@
+class A  {
+    protected int x;
+
+    A(int v) {
+        x = v;
+    }
+
+    inc(int d) {
+        x = x + d;
+    }
+
+
+
+    printX() {
+        print(x);
+    }
+}
+
+{
+    A a;
+    a =  new A(10) ;
+    a.inc(3);
+    a.printX() ;
+}

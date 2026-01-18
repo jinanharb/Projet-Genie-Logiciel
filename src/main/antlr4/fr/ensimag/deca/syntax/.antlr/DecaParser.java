@@ -2105,6 +2105,7 @@ public class DecaParser extends AbstractDecaParser {
 		public IdentContext m;
 		public List_exprContext args;
 		public ExprContext expr;
+		public Token NEW;
 		public Token cast;
 		public TypeContext type;
 		public LiteralContext literal;
@@ -2223,7 +2224,7 @@ public class DecaParser extends AbstractDecaParser {
 				enterOuterAlt(_localctx, 6);
 				{
 				setState(421);
-				match(NEW);
+				((Primary_exprContext)_localctx).NEW = match(NEW);
 				setState(422);
 				((Primary_exprContext)_localctx).ident = ident();
 				setState(423);
@@ -2233,6 +2234,7 @@ public class DecaParser extends AbstractDecaParser {
 
 				            assert(((Primary_exprContext)_localctx).ident.tree != null);
 				            ((Primary_exprContext)_localctx).tree =  new New(((Primary_exprContext)_localctx).ident.tree);
+				            setLocation(_localctx.tree, ((Primary_exprContext)_localctx).NEW);
 				        
 				}
 				break;

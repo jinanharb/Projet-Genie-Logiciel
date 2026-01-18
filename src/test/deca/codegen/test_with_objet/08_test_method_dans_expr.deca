@@ -1,0 +1,14 @@
+class A {
+    A() {
+    }
+
+    get() {
+        return 3;
+    }
+}
+
+{
+    A a;
+    a = new A();
+    print(a.get() + 2);
+}

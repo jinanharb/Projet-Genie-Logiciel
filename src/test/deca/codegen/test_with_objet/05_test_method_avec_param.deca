@@ -1,0 +1,14 @@
+class A {
+    A() {
+    }
+
+    f(int x) {
+        print(x);
+    }
+}
+
+{
+    A a;
+    a = new A();
+    a.f(7);
+}

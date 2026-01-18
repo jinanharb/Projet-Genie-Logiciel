@@ -1,0 +1,10 @@
+// Test all operators with int and float - simple version
+{
+    int a = -10;
+    float b = -2.5;
+    float sum = a + b;
+    float diff = a - b;
+    float prod = a * b;
+    float quot = a / b;
+    float quot_inv = b / a;
+}
