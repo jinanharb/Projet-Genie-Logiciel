@@ -22,28 +22,17 @@ public class DeclField extends AbstractDeclField{
     final private AbstractIdentifier type;
     final private AbstractIdentifier fieldName;
     final private AbstractInitialization initialization;
-<<<<<<< HEAD
-    final private Visibility visi;
-
-    public DeclField(AbstractIdentifier type, Visibility visi, AbstractIdentifier fieldName, AbstractInitialization initialization) {
-=======
     final private Visibility visibility;
 
-    public DeclField(AbstractIdentifier type, AbstractIdentifier fieldName, AbstractInitialization initialization,
-        Visibility visibility) {
->>>>>>> refs/remotes/origin/Avec-objet
+    public DeclField(AbstractIdentifier type, Visibility visibility, AbstractIdentifier fieldName, AbstractInitialization initialization) {
         Validate.notNull(type);
         Validate.notNull(fieldName);
         Validate.notNull(initialization);
-        Validate.notNull(visi);
+        Validate.notNull(visibility);
         this.type = type;
         this.fieldName = fieldName;
         this.initialization = initialization;
-<<<<<<< HEAD
-        this.visi = visi;
-=======
         this.visibility = visibility;
->>>>>>> refs/remotes/origin/Avec-objet
     }
 
     @Override
