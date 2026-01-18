@@ -152,12 +152,11 @@ public class DeclClass extends AbstractDeclClass {
 
     @Override
     protected void codeGenDeclClass(DecacCompiler compiler) {
-        // Genere le code pour la déclaration de la classe
-        // Pour l'instant génère les champs uniquement
-        if (fields != null) {
-            fields.codeGenListDeclField(compiler);
-        }
-        // Methods not implemented yet
+        // Genere vtable pour la classe
+        ClassDefinition classDef = className.getClassDefinition();
+        Label vtableLabel = new Label("vtable_" + className.getName().getName());
+        compiler.addLabel(vtableLabel);
+        // TODO: add method pointers
     }
 
 

@@ -39,7 +39,13 @@ public class Assign extends AbstractBinaryExpr {
             compiler.addInstruction(new STORE(register, ((Identifier) left).getVariableDefinition().getOperand()));
         } else if (left instanceof Selection) {
             Selection sel = (Selection) left;
-            compiler.addInstruction(new STORE(register, sel.i.getFieldDefinition().getOperand()));
+            RegisterController rc = compiler.getRegisterController();
+            GPRegister addrReg = rc.getFreeRegister();
+            sel.expr.codeGenExpr(compiler, addrReg);
+            FieldDefinition fieldDef = sel.i.getFieldDefinition();
+            int offset = fieldDef.getIndex() + 1;
+            compiler.addInstruction(new STORE(register, new RegisterOffset(offset, addrReg)));
+            rc.releaseRegister();
         } else {
             throw new UnsupportedOperationException("Assignment to " + left.getClass().getSimpleName() + " not implemented");
         }
