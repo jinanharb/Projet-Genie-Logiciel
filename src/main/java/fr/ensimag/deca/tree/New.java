@@ -4,11 +4,11 @@ import java.io.PrintStream;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
+import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
-import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.NEW;
 
@@ -22,7 +22,12 @@ public class New extends AbstractExpr{
     public Type verifyExpr3(DecacCompiler compiler,
             EnvironmentExp localEnv, ClassDefinition currentClass)
             throws ContextualError{
-                throw new UnsupportedOperationException("Not yet implemented");
+                Type typeOfClass = className.getType();
+                if (!typeOfClass.isClass()){
+                    throw new ContextualError(className.getName()+" n'est pas une classe", this.getLocation());
+                }
+                this.setType(typeOfClass);
+                return typeOfClass;
             }
 
     @Override

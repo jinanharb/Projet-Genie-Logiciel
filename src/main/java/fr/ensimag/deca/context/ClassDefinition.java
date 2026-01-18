@@ -76,5 +76,16 @@ public class ClassDefinition extends TypeDefinition {
         members = new EnvironmentExp(parent);
         this.superClass = superClass;
     }
+    private int Vtable ;
+    public int getVtable(){
+        return Vtable;
+    }
+    public void setVtable(int gb){
+        if(gb <=0){
+            throw new IllegalArgumentException("argument must be greater than zero");
+        }
+        this.Vtable=gb;
+    }
+    
     
 }

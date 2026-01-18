@@ -16,7 +16,12 @@ public class This extends AbstractExpr {
     public Type verifyExpr3(DecacCompiler compiler,
             EnvironmentExp localEnv, ClassDefinition currentClass)
             throws ContextualError{
-                throw new UnsupportedOperationException("Not yet implemented");
+                if (currentClass == null){
+                    throw new ContextualError("La classe n'est pas definie", this.getLocation());
+                }
+                Type typeClass = currentClass.getType();
+                this.setType(typeClass);
+                return typeClass;
             }
 
     @Override

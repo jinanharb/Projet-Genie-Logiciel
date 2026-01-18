@@ -31,4 +31,5 @@ public  abstract class AbstractDeclParam extends Tree{
      * Genere du code pour la déclaration (alloue et initialise le parametre).
      */
     protected abstract void codeGenDeclParam(DecacCompiler compiler);
+    public abstract AbstractIdentifier getParamName();
 }

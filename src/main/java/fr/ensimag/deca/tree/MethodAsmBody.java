@@ -10,6 +10,7 @@ import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.ima.pseudocode.InlinePortion;
 public class MethodAsmBody extends AbstractMethodBody{
     
     private final StringLiteral stringLiteral;
@@ -20,12 +21,15 @@ public class MethodAsmBody extends AbstractMethodBody{
         }
     
     @Override    
-    protected void verifyMethodBody3(DecacCompiler compiler, EnvironmentExp localEnv,
+    protected void verifyMethodBody3(DecacCompiler compiler,
         EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
     ) throws ContextualError{};
 
     @Override
-    protected void codeGenMethodBody(DecacCompiler compiler){};
+    protected void codeGenMethodBody(DecacCompiler compiler){
+        String asm_body = stringLiteral.getValue();
+        compiler.add(new InlinePortion(asm_body));
+    }
 
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {

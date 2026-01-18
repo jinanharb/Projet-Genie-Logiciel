@@ -40,16 +40,29 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
      * Pass 2 of [SyntaxeContextuelle]
      */
     public void verifyListClassMembers(DecacCompiler compiler) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        LOG.debug("verify listClass: start");
+        Iterator<AbstractDeclClass> clss = this.iterator();
+        while (clss.hasNext()){
+            clss.next().verifyClassMembers(compiler);
+        }
     }
     
     /**
      * Pass 3 of [SyntaxeContextuelle]
      */
     public void verifyListClassBody(DecacCompiler compiler) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        LOG.debug("verify listClass: start");
+        Iterator<AbstractDeclClass> clss = this.iterator();
+        while (clss.hasNext()){
+            clss.next().verifyClassBody(compiler);
+        }
     }
 
+    protected void codeGenVtable(DecacCompiler compiler){
+        for(AbstractDeclClass c : getList()){
+            c.codeGenVtable(compiler);
+        }
+    }
     /**
      * Genere le code pour la liste des déclarations de classes.
      */

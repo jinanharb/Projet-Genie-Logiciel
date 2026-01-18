@@ -1,0 +1,12 @@
+// Circular assignment pattern
+{
+    int a = 10;
+    int b = 20;
+    int c = 30;
+    int temp = a;
+    int result;
+    a = b;
+    b = c;
+    c = temp;
+    result = a + b + c;
+}

@@ -15,7 +15,8 @@ import fr.ensimag.ima.pseudocode.Register;
 
 public class RegisterController {
     private int nbrRegistresMax;
-    private int nbrRegister = 2; 
+    private int nbrRegister = 1; 
+    private int MaxUsedRegister=2;
 
     //renvoie le nombre max de registres qu on a a notre disposition
     public RegisterController(int max) {
@@ -28,6 +29,9 @@ public class RegisterController {
         // Et lever une erreur ou gérer le PUSH si on dépasse nbrRegistresMax
         if (nbrRegister < nbrRegistresMax) {
             nbrRegister ++;
+            if(nbrRegister > MaxUsedRegister){
+            MaxUsedRegister=nbrRegister;
+        }
             return Register.getR(nbrRegister);
         }
         return null;
@@ -37,6 +41,21 @@ public class RegisterController {
         if (nbrRegister > 2) {
             nbrRegister--;
         }
+    }
+
+    public void setNbrRegister(int a ){
+        if(a<2 || a>=15){
+            throw new IllegalArgumentException("invalid register number");
+        }
+        this.nbrRegister=a ;
+    }
+
+    public int getMaxUsedRegister(){
+        return this.MaxUsedRegister;
+    }
+
+    public void reset(){
+        this.nbrRegister=1;
     }
 
 }

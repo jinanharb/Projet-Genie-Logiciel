@@ -1,0 +1,10 @@
+// Operations with zero
+{
+    int a = 5;
+    int zero = 0;
+    int b = a + zero;
+    int c = a - zero;
+    int d = a * zero;
+    int e = zero + a;
+    int f = zero * a;
+}

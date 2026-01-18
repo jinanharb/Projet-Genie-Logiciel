@@ -53,6 +53,22 @@ public class EnvironmentExp {
         return null;
     }
 
+
+    //completons EnvironmentExp pour la table des methodes 
+        //nous donne le dictionnaire du pere et du fils
+    public HashMap<Symbol, ExpDefinition> AllMembers(){
+        HashMap<Symbol, ExpDefinition> fullmembers = new HashMap<>();
+        if (parentEnvironment != null){
+            fullmembers.putAll( parentEnvironment.AllMembers());
+        }
+        //on vient ensuite ecraser les redefinitions de method 
+        fullmembers.putAll(current);
+        return fullmembers;
+
+    }
+    //completons EnvironmentExp pour la table des methodes
+
+
     /**
      * Add the definition def associated to the symbol name in the environment.
      * 

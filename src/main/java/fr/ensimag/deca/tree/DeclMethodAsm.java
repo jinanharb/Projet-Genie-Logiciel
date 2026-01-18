@@ -7,7 +7,6 @@ import org.apache.commons.lang.Validate;
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ContextualError;
-import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.tools.IndentPrintStream;
 
 public class DeclMethodAsm extends AbstractDeclMethod{
@@ -33,12 +32,11 @@ public class DeclMethodAsm extends AbstractDeclMethod{
 
     @Override
     protected void verifyDeclMethod2(DecacCompiler compiler,
-         ClassDefinition superClass)
+         ClassDefinition superClass, ClassDefinition currentClass)
         throws ContextualError{};
     
     @Override 
-    protected void verifyDeclMethod3(DecacCompiler compiler,
-    EnvironmentExp localEnv, ClassDefinition currentClass)
+    protected void verifyDeclMethod3(DecacCompiler compiler, ClassDefinition currentClass)
     throws ContextualError{};
     
     @Override

@@ -1,0 +1,15 @@
+// Test 3: Nested if/else
+{
+    int x = 10;
+    int result;
+    if (x > 5) {
+        if (x > 15) {
+            result = 1;
+        } else {
+            result = 2;
+        }
+    } else {
+        result = 3;
+    }
+    println(result);  // Should print 2
+}

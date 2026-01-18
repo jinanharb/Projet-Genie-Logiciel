@@ -1,0 +1,10 @@
+// Test 8: Logical OR operator
+{
+    int result;
+    if ((3 > 5) || (10 > 7)) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 1 (false || true)
+}

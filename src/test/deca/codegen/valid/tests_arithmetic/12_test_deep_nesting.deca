@@ -1,0 +1,6 @@
+// Deep expression nesting
+{
+    int x = 2;
+    int y = 3;
+    int z = ((((x + y) * x) - y) / x) + (((y * x) + (x - y)) * ((x + x) - (y - y)));
+}

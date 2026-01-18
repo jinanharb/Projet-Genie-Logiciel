@@ -1,13 +1,24 @@
 package fr.ensimag.deca.tree;
 
 import java.io.PrintStream;
+import java.util.HashMap;
 
 import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
+import fr.ensimag.deca.context.ExpDefinition;
+import fr.ensimag.deca.context.MethodDefinition;
+import fr.ensimag.deca.context.TypeDefinition;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
+import fr.ensimag.ima.pseudocode.Label;
+import fr.ensimag.ima.pseudocode.LabelOperand;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.LEA;
+import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
 
 /**
  * Declaration of a class (<code>class name extends superClass {members}<code>).
@@ -21,6 +32,16 @@ public class DeclClass extends AbstractDeclClass {
     private AbstractIdentifier superClass;
     private ListDeclField fields;
     private ListDeclMethod methods;
+
+
+    @Override
+    public ListDeclMethod getMethods(){
+        return this.methods;
+    }
+    @Override
+    public AbstractIdentifier getClassName(){
+        return this.className;
+    }
 
     public DeclClass(AbstractIdentifier className, AbstractIdentifier superClass, ListDeclField fields, ListDeclMethod methods) {
         this.className = className;
@@ -39,14 +60,29 @@ public class DeclClass extends AbstractDeclClass {
         //On recupere Object
         ClassType objectType = compiler.environmentType.OBJECT;
         ClassDefinition objectDef = objectType.getDefinition();
+        
+        // On definit Object comme superclasse si necessaire
+        ClassDefinition superDef;
+        if (this.superClass == null){
+            superDef = objectDef;
+            this.superClass = new Identifier(objectType.getName());
+        } else {
+            TypeDefinition superDefType = compiler.environmentType.defOfType(this.superClass.getName());
+            if (superDefType == null){
+                throw new ContextualError("La superclasse " + this.superClass.getName() + " n'est pas definie",
+                    this.superClass.getLocation());
+            }
+            ClassType superClassType = superDefType.getType().
+            asClassType("La superclasse " + superClass.getName()+ " n'est pas une classe",
+             this.superClass.getLocation()); 
+            superDef = superClassType.getDefinition();
+        }
+        this.superClass.setDefinition(superDef);
 
         // On cree la classe
         Symbol classSymb = compiler.createSymbol(this.className.getName().getName());
-        ClassType myclassType = new ClassType(classSymb, this.getLocation(), objectDef);
+        ClassType myclassType = new ClassType(classSymb, this.getLocation(), superDef);
         ClassDefinition classDef = myclassType.getDefinition();
-
-        // On definit Object comme superclasse
-        this.superClass.setDefinition(objectDef);
 
         // On ajoute la classe a l'environnement des types
         compiler.environmentType.declareClass(classSymb, classDef);
@@ -56,12 +92,62 @@ public class DeclClass extends AbstractDeclClass {
     @Override
     protected void verifyClassMembers(DecacCompiler compiler)
             throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        ClassDefinition currentClass = className.getClassDefinition();
+        ClassDefinition superClss = currentClass.getSuperClass();
+
+        this.fields.verifyListDeclField2(compiler, superClss, currentClass);
+        this.methods.verifyListDeclMethod2(compiler, superClss, currentClass);
     }
     
     @Override
     protected void verifyClassBody(DecacCompiler compiler) throws ContextualError {
-        throw new UnsupportedOperationException("not yet implemented");
+        ClassDefinition currentClass = className.getClassDefinition();
+
+        this.fields.verifyListDeclField3(compiler, currentClass);
+        this.methods.verifyListDeclMethod3(compiler, currentClass);
+    }
+
+    //generation de la table de methode de la classe
+    @Override
+    protected void codeGenVtable(DecacCompiler compiler){
+        //on recupere l offeset avec lequel on va commence a empiler
+        int k = compiler.getOffsetVtable();
+        int nbrmethods = className.getClassDefinition().getNumberOfMethods();
+        className.getClassDefinition().setVtable(k);
+
+    
+        //generation de la table de methode de la table actuelle
+        // la classe doit avoir un indice k qui va me permettre de commencer l empilement de la pile
+        //on recupere d abord la super classe 
+        ClassDefinition superClass = className.getClassDefinition().getSuperClass();
+        //on recupere l addresse de la table de methode de la super classe 
+        int k_super= superClass.getVtable();
+        //stocker l adresse de la vtable de la classe mere dans le dernier GB libre
+        compiler.addInstruction(new LEA (new RegisterOffset(k_super , Register.GB), Register.R0) );
+        //on stocke l addresse de la Vtable de la superclasse dans la premiere case de la vtable de la classe actuelle 
+        compiler.addInstruction(new STORE(Register.R0 ,new RegisterOffset(k , Register.GB)));
+
+        //on remplie la table des methodes maintenant avec les methodes contenue dans la classe 
+        //pour cela on va utiliser le dictionnaire environnement exp
+        HashMap<Symbol, ExpDefinition> classMembers=className.getClassDefinition().getMembers().AllMembers();
+        for ( ExpDefinition exp : classMembers.values()){
+            //je recupere l indice de la methode puis je la range dans sa place dans le GB
+            if(exp.isMethod()){
+                MethodDefinition method = (MethodDefinition)exp;
+                int index = method.getIndex();
+                int k_bis = k + 1 + index;
+                Label label = method.getLabel();
+                //on commence l empilement dans la pile
+                compiler.addInstruction(new LOAD (new LabelOperand(label), Register.R0) );
+                compiler.addInstruction(new STORE(Register.R0 ,new RegisterOffset(k_bis , Register.GB)));
+            }
+        }
+        compiler.setOffsetVtable(k + 1 + nbrmethods);
+
+
+        
+
+
     }
 
     @Override

@@ -1,0 +1,10 @@
+// Test 12: Short-circuit evaluation for AND
+{
+    int result;
+    if ((3 > 5) && (10 > 5)) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 0 (false && true)
+}
