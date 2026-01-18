@@ -19,14 +19,17 @@ public class DeclField extends AbstractDeclField{
     final private AbstractIdentifier type;
     final private AbstractIdentifier fieldName;
     final private AbstractInitialization initialization;
+    final private Visibility visi;
 
-    public DeclField(AbstractIdentifier type, AbstractIdentifier fieldName, AbstractInitialization initialization) {
+    public DeclField(AbstractIdentifier type, Visibility visi, AbstractIdentifier fieldName, AbstractInitialization initialization) {
         Validate.notNull(type);
         Validate.notNull(fieldName);
         Validate.notNull(initialization);
+        Validate.notNull(visi);
         this.type = type;
         this.fieldName = fieldName;
         this.initialization = initialization;
+        this.visi = visi;
     }
 
     @Override
