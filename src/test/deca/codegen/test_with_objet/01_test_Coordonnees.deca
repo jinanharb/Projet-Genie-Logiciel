@@ -1,0 +1,34 @@
+// Crée une classe avec attributs
+
+class Coordonnees {
+    protected int x;
+    protected int y;
+
+    void init(int x1, int y1) {
+        x = x1;
+        y = y1;
+    }
+
+    void printString() {
+        print("(");
+        print(x);
+        print(", ");
+        print(y);
+        print(")");
+    }
+
+    void translate(int dx, int dy) {
+        x = x + dx;
+        y = y + dy;
+    }
+}
+
+{
+    Coordonnees c;
+    c = new Coordonnees();
+    c.init(1, 2);
+    c.printString();
+    println();
+    c.translate(3, 4);
+    c.printString();
+}

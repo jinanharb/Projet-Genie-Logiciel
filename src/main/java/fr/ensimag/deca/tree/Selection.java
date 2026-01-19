@@ -12,6 +12,7 @@ import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.FieldDefinition;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 
 public class Selection extends AbstractLValue {
@@ -60,9 +61,12 @@ public class Selection extends AbstractLValue {
 
     @Override
     protected void codeGenExpr(DecacCompiler compiler, fr.ensimag.ima.pseudocode.GPRegister register) {
-        // Charge la valeur du champs dans le registre
+        // Evalue l'expression pour obtenir l'adresse de l'objet
+        expr.codeGenExpr(compiler, register);
+        // Charge la valeur du champ depuis l'objet
         FieldDefinition fieldDef = i.getFieldDefinition();
-        compiler.addInstruction(new LOAD(fieldDef.getOperand(), register));
+        int offset = fieldDef.getIndex() + 1; // +1 pour le pointeur de vtable
+        compiler.addInstruction(new LOAD(new RegisterOffset(offset, register), register));
     }
 
     public AbstractExpr expr;

@@ -3,6 +3,7 @@ package fr.ensimag.deca.tree;
 import java.io.PrintStream;
 
 import fr.ensimag.deca.DecacCompiler;
+import fr.ensimag.deca.codegen.RegisterController;
 import fr.ensimag.deca.context.ClassDefinition;
 import fr.ensimag.deca.context.ClassType;
 import fr.ensimag.deca.context.ContextualError;
@@ -10,7 +11,11 @@ import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
+import fr.ensimag.ima.pseudocode.Label;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.LEA;
 import fr.ensimag.ima.pseudocode.instructions.NEW;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
 
 public class New extends AbstractExpr{
     private final AbstractIdentifier className;
@@ -33,10 +38,16 @@ public class New extends AbstractExpr{
     @Override
     protected void codeGenExpr(DecacCompiler compiler, GPRegister register) {
         ClassDefinition classDef = ((ClassType) this.getType()).getDefinition();
-        int size = classDef.getNumberOfFields();
+        int size = classDef.getNumberOfFields() + 1; // +1 for vtable
         compiler.addInstruction(new NEW(size, register));
-        // TODO: Initialise les champs aux valeurs par défaut
-        // pour l'instant, on présume les valeurs initalisées à  par New ou autre
+        // Set le pointeur de vtable
+        Label vtableLabel = new Label("vtable_" + className.getName().getName());
+        RegisterController rc = compiler.getRegisterController();
+        GPRegister temp = rc.getFreeRegister();
+        compiler.addInstruction(new LEA(vtableLabel, temp));
+        compiler.addInstruction(new STORE(temp, new RegisterOffset(0, register)));
+        rc.releaseRegister();
+        // TODO: Initialize fields to default values if not 0
     }
     
     @Override

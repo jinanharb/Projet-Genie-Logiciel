@@ -1,0 +1,10 @@
+// Test 17: Simple if/else with greater than with str and int
+{
+    int result;
+    if (5 > "Bonjour je ne suis pas un entier") {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 0
+}

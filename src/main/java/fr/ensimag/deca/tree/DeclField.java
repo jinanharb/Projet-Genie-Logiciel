@@ -80,12 +80,8 @@ public class DeclField extends AbstractDeclField{
 
     @Override
     protected void codeGenDeclField(DecacCompiler compiler){
-        // Alloue l'espace global pour le champ et l'initialise si nécessaire
-        FieldDefinition fieldDef = (FieldDefinition) fieldName.getDefinition();
-        int k = compiler.getIncrementglobalVarRank();
-        fieldDef.setOperand(new RegisterOffset(k, Register.GB));
-        initialization.codeGenInit(compiler, Register.getR(2), type.getType());
-        compiler.addInstruction(new STORE(Register.getR(2), fieldDef.getOperand()));
+        // Les champs sont alloués par instance d'objet, pas globalement
+        // Rien a faire ici
     }
 
     @Override

@@ -1,0 +1,6 @@
+// Division by zero 
+{
+    int a = 10;
+    float b = 0.0;
+    float c = a / b;
+}
