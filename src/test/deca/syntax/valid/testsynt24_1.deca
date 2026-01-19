@@ -1,0 +1,24 @@
+// Description:
+//    Acces aux attributs test US24-
+//
+// Resultats:
+//    Ligne 12 a 24 : Respect de la syntaxe Deca
+// 
+// Historique:
+//    cree le 19/01/2026
+
+
+   // Doit passer.
+   class A { 
+    int x;
+    float y;
+    String c = "Attribut c";
+    }
+{
+   A a = new A();
+   int y = a.x;
+   float z = a.y;
+   String w;
+   w = a.c; 
+
+}

@@ -1,0 +1,18 @@
+// Description:
+//    Acces aux attributs test US24-
+//
+// Resultats:
+//    Ligne 12 a 18 : Respect de la syntaxe Deca
+// 
+// Historique:
+//    cree le 19/01/2026
+
+
+   // Doit passer.
+   class A { 
+    int x;
+    }
+{
+   A a = new A();
+   int y = a.x;
+}
