@@ -1,0 +1,20 @@
+// Description:
+//    Acces aux attributs test US24-
+//
+// Resultats:
+//    Ligne 12 a 24 : Respect de la syntaxe Deca
+// 
+// Historique:
+//    cree le 19/01/2026
+
+
+   // Doit passer.
+   class A { 
+
+    boolean f(int a, float b){
+        return a==b;
+    }
+
+    int x;
+    
+  }

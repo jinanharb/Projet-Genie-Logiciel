@@ -37,17 +37,17 @@ public class New extends AbstractExpr{
 
     @Override
     protected void codeGenExpr(DecacCompiler compiler, GPRegister register) {
-        ClassDefinition classDef = ((ClassType) this.getType()).getDefinition();
-        int size = classDef.getNumberOfFields() + 1; // +1 for vtable
-        compiler.addInstruction(new NEW(size, register));
-        // Set le pointeur de vtable
-        Label vtableLabel = new Label("vtable_" + className.getName().getName());
-        RegisterController rc = compiler.getRegisterController();
-        GPRegister temp = rc.getFreeRegister();
-        compiler.addInstruction(new LEA(vtableLabel, temp));
-        compiler.addInstruction(new STORE(temp, new RegisterOffset(0, register)));
-        rc.releaseRegister();
-        // TODO: Initialize fields to default values if not 0
+        // ClassDefinition classDef = ((ClassType) this.getType()).getDefinition();
+        // int size = classDef.getNumberOfFields() + 1; // +1 for vtable
+        // compiler.addInstruction(new NEW(size, register));
+        // // Set le pointeur de vtable
+        // Label vtableLabel = new Label("vtable_" + className.getName().getName());
+        // RegisterController rc = compiler.getRegisterController();
+        // GPRegister temp = rc.getFreeRegister();
+        // compiler.addInstruction(new LEA(vtableLabel, temp));
+        // compiler.addInstruction(new STORE(temp, new RegisterOffset(0, register)));
+        // rc.releaseRegister();
+        // // TODO: Initialize fields to default values if not 0
     }
     
     @Override

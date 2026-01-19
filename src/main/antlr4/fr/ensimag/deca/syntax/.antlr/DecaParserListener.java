@@ -1,4 +1,4 @@
-// Generated from /home/dieynaba/MMIS_2A/ProjetGL/gl18/src/main/antlr4/fr/ensimag/deca/syntax/DecaParser.g4 by ANTLR 4.13.1
+// Generated from /user/6/.base/dogued/home/MMIS/2A/ProjetGL/gl18/src/main/antlr4/fr/ensimag/deca/syntax/DecaParser.g4 by ANTLR 4.13.1
 
     import fr.ensimag.deca.tree.*;
     import java.io.PrintStream;

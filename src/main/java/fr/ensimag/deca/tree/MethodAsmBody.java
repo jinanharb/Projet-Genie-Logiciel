@@ -35,7 +35,7 @@ public class MethodAsmBody extends AbstractMethodBody{
 
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("Not yet supported");
+        stringLiteral.prettyPrint(s, prefix, true);
     }
 
     @Override
