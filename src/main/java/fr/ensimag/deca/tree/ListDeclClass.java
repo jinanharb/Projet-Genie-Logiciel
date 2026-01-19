@@ -8,6 +8,14 @@ import fr.ensimag.deca.DecacCompiler;
 import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.tools.IndentPrintStream;
 
+import fr.ensimag.ima.pseudocode.NullOperand;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
+import fr.ensimag.ima.pseudocode.Label;
+import fr.ensimag.ima.pseudocode.LabelOperand;
+
 /**
  *
  * @author gl18
@@ -59,6 +67,16 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
     }
 
     protected void codeGenVtable(DecacCompiler compiler){
+
+
+            //on push en premier la classe OBJET
+            //on store null dans 0 gb
+            compiler.addInstruction(new LOAD (new NullOperand(), Register.R0));
+            compiler.addInstruction(new STORE(Register.R0 , new RegisterOffset(1 , Register.GB)));
+            //On met maintenant code.Oject.equals dans 1 GB
+            compiler.addInstruction(new LOAD (new LabelOperand(new Label("code.Object.equals")), Register.R0));
+            compiler.addInstruction(new STORE(Register.R0 , new RegisterOffset(2 , Register.GB)));
+
         for(AbstractDeclClass c : getList()){
             c.codeGenVtable(compiler);
         }

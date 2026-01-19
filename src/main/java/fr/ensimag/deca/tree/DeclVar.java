@@ -85,8 +85,8 @@ public class DeclVar extends AbstractDeclVar {
             // fallback: leave declaredType en tant que null
         }
         // genere initialisation dans R2 puis range en adresse globale
-        initialization.codeGenInit(compiler, Register.getR(2), declaredType);
-        compiler.addInstruction(new STORE(Register.getR(2), gbAddr));
+        initialization.codeGenInit(compiler, Register.R0, declaredType);
+        compiler.addInstruction(new STORE(Register.R0, gbAddr));
         compiler.IncOffsetVtable();
 
     }

@@ -13,6 +13,21 @@ import fr.ensimag.deca.context.MethodDefinition;
 import fr.ensimag.deca.context.Signature;
 import fr.ensimag.deca.tools.IndentPrintStream;
 
+import fr.ensimag.ima.pseudocode.GPRegister;
+import fr.ensimag.ima.pseudocode.NullOperand;
+import fr.ensimag.ima.pseudocode.Register;
+import fr.ensimag.ima.pseudocode.RegisterOffset;
+import fr.ensimag.ima.pseudocode.instructions.PUSH;
+import fr.ensimag.ima.pseudocode.instructions.STORE;
+import fr.ensimag.ima.pseudocode.instructions.POP;
+import fr.ensimag.ima.pseudocode.instructions.ADDSP;
+import fr.ensimag.ima.pseudocode.instructions.BEQ;
+import fr.ensimag.ima.pseudocode.instructions.BSR;
+import fr.ensimag.ima.pseudocode.instructions.CMP;
+import fr.ensimag.ima.pseudocode.instructions.SUBSP;
+import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.ima.pseudocode.Label;
+
 public class MethodCall extends AbstractExpr {
     private AbstractExpr objet;
     private AbstractIdentifier methodName;
@@ -89,4 +104,82 @@ public class MethodCall extends AbstractExpr {
     public void decompile(IndentPrintStream s) {
         s.print("class { ... A FAIRE ... }");
     }
+
+
+    public ListExpr getArguments(){
+        return this.arguments;
+    }
+
+    public AbstractExpr getObject(){
+        return this.objet;
+    }
+    public AbstractIdentifier getMethodName(){
+        return this.methodName;
+    }
+
+    @Override
+    protected void codeGenInst(DecacCompiler compiler){
+        //il s agit d une appel de methode directement quand on ne considere pas la valeur de retour
+        //on doit assigner a un registre la gestion des addresses
+        GPRegister freeReg= compiler.getRegisterController().getFreeRegister();
+        if(freeReg!=null){
+            codeGenMethodCall(compiler , freeReg);
+            compiler.getRegisterController().releaseRegister();
+        }else{
+            int max = compiler.getCompilerOptions().getRegisterNumber();
+            compiler.addInstruction(new PUSH(Register.getR(max)));
+            //on utilise maintenant le registre max 
+            codeGenMethodCall(compiler , Register.getR(max));
+            //puis on la libere
+            compiler.addInstruction(new POP(Register.getR(max)));
+        }
+
+    }
+    @Override
+    protected void codeGenExpr(DecacCompiler compiler , GPRegister register){
+        //on appelle methode call
+        codeGenMethodCall(compiler, register);
+        //le resultat trouve par la method doit etre stocke par convention dans R0
+        //on la deplace dans register
+        if(!register.equals(Register.R0)){
+            compiler.addInstruction(new LOAD(Register.R0 , register));
+        }
+    }
+
+
+    protected void codeGenMethodCall(DecacCompiler compiler, GPRegister register) {
+        int nbrArg = arguments.getList().size();
+        
+        // 1. On réserve la place (ADDSP)
+        compiler.addInstruction(new ADDSP(nbrArg + 1));
+
+        //on veut  qu on mette l addresse de l objet dans le tas dans le registre 
+        objet.codeGenExpr(compiler, register); 
+        
+        // On range le this en premier
+        compiler.addInstruction(new STORE(register, new RegisterOffset(0, Register.SP)));
+
+
+        compiler.addInstruction(new LOAD(new RegisterOffset(0, Register.SP), register));
+        
+        //on verifie que le this n est pas null d abord 
+        compiler.addInstruction(new CMP(new NullOperand(), register));
+        compiler.addInstruction(new BEQ(new Label("dereferencement_nul")));
+
+        // on charge la vtable
+        compiler.addInstruction(new LOAD(new RegisterOffset(0, register), register));
+
+        //on va chercher ou se trouve la methode la dans la vtable
+        int index = methodName.getMethodDefinition().getIndex();
+        compiler.addInstruction(new BSR(new RegisterOffset(index + 1, register)));
+
+        // 5. Nettoyer (SUBSP)
+        compiler.addInstruction(new SUBSP(nbrArg + 1));
+    }
+
+
+        
+
 }
+
+

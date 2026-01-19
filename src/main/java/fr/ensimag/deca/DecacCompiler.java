@@ -69,7 +69,7 @@ public class DecacCompiler {
         super();
         this.compilerOptions = compilerOptions;
         this.source = source;
-        this.offsetVtable=0;
+        this.offsetVtable=2 ;
         this.registerController = new RegisterController(compilerOptions.getRegisterNumber()-1);
     }
 
