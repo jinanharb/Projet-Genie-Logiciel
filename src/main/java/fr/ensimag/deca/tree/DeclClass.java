@@ -162,7 +162,9 @@ public class DeclClass extends AbstractDeclClass {
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("Not yet supported");
+        className.prettyPrint(s,prefix, false);
+        methods.prettyPrint(s, prefix, false);
+        fields.prettyPrint(s, prefix, true);
     }
 
     @Override

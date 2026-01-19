@@ -165,7 +165,7 @@ public class DecaParser extends AbstractDecaParser {
 			match(EOF);
 
 			            assert(((ProgContext)_localctx).main.tree != null);
-			            ((ProgContext)_localctx).tree =  new Program(new ListDeclClass(), ((ProgContext)_localctx).main.tree);
+			            ((ProgContext)_localctx).tree =  new Program(((ProgContext)_localctx).list_classes.tree, ((ProgContext)_localctx).main.tree);
 			            setLocation(_localctx.tree, (((ProgContext)_localctx).list_classes!=null?(((ProgContext)_localctx).list_classes.start):null));
 			        
 			}

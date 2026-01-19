@@ -27,7 +27,7 @@ public class New extends AbstractExpr{
     public Type verifyExpr3(DecacCompiler compiler,
             EnvironmentExp localEnv, ClassDefinition currentClass)
             throws ContextualError{
-                Type typeOfClass = className.getType();
+                Type typeOfClass = className.verifyType3(compiler);
                 if (!typeOfClass.isClass()){
                     throw new ContextualError(className.getName()+" n'est pas une classe", this.getLocation());
                 }
