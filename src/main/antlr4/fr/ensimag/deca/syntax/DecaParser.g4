@@ -39,7 +39,7 @@ options {
 prog returns[AbstractProgram tree]
     : list_classes main EOF {
             assert($main.tree != null);
-            $tree = new Program(new ListDeclClass(), $main.tree);
+            $tree = new Program($list_classes.tree, $main.tree);
             setLocation($tree, $list_classes.start);
         }
     ;

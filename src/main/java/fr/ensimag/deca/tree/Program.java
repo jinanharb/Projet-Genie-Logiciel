@@ -63,8 +63,10 @@ public class Program extends AbstractProgram {
     @Override
     public void verifyProgram(DecacCompiler compiler) throws ContextualError {
         LOG.debug("verify program: start");
-        this.getMain().verifyMain3(compiler);
         this.getClasses().verifyListClass(compiler);
+        this.getClasses().verifyListClassMembers(compiler);
+        this.getClasses().verifyListClassBody(compiler);
+        this.getMain().verifyMain3(compiler);
         // LOG.debug("verify program: end");
     }
 
