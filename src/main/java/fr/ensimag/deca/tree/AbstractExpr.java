@@ -138,12 +138,40 @@ public abstract class AbstractExpr extends AbstractInst {
      * Genere du code qui calcule la value de cette expression et la place
      * dans le registre.
      */
-    protected void codeGenExpr(fr.ensimag.deca.DecacCompiler compiler, fr.ensimag.ima.pseudocode.GPRegister register) {
-        if (this instanceof NullLiteral) {
+    protected void codeGenExpr(fr.ensimag.deca.DecacCompiler compiler, fr.ensimag.ima.pseudocode.GPRegister register) 
+    {
+            // IMA implementation
+            if (this instanceof NullLiteral) {
             compiler.addInstruction(new LOAD(0, register));
             return;
         }
         throw new UnsupportedOperationException("codeGenExpr not implemented for " + this.getClass().getSimpleName());
+    }
+
+    //ARM version: generates code to compute expression and place result in ARM register
+    protected void codeGenExprARM(fr.ensimag.deca.DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) 
+    {
+        if (this instanceof NullLiteral) {
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(register, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
+            return;
+        }           
+        throw new UnsupportedOperationException("codeGenExprARM not implemented for " + this.getClass().getSimpleName());
+    }
+
+    /**
+     * Generate ARM code to print this expression
+     */
+    protected void codeGenPrintARM(DecacCompiler compiler) 
+    {
+        if (getType().isInt()) 
+        {
+            codeGenExprARM(compiler, fr.ensimag.arm.pseudocode.ARMRegister.getR(0));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(new fr.ensimag.arm.pseudocode.Label("print_int")));
+        } else if (getType().isFloat()) 
+        {
+            codeGenExprARM(compiler, fr.ensimag.arm.pseudocode.ARMFloatRegister.getS(0));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(new fr.ensimag.arm.pseudocode.Label("print_float")));
+        }
     }
 
     /**

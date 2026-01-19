@@ -13,6 +13,9 @@ public abstract class AbstractMain extends Tree {
 
     protected abstract void codeGenMain(DecacCompiler compiler);
 
+    // added for ARM
+    protected abstract void codeGenMainARM(DecacCompiler compiler);
+
     public abstract int getNbVariables();
     /**
      * Implements non-terminal "main" of [SyntaxeContextuelle] in pass 3 

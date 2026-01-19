@@ -9,6 +9,13 @@ import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.MUL;
 import fr.ensimag.ima.pseudocode.instructions.POP;
 import fr.ensimag.ima.pseudocode.instructions.PUSH;
+//added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.deca.codegen.ARMRegisterController;
+import fr.ensimag.deca.codegen.ARMFloatRegisterController;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
 
 /**
  * @author gl18
@@ -49,6 +56,86 @@ public class Multiply extends AbstractOpArith {
 
         }
     }
+
+     // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register)
+    {
+        // cas float
+        if (register instanceof ARMFloatRegister)
+        {
+            ARMFloatRegister floatReg = (ARMFloatRegister) register;
+            ARMFloatRegisterController floatController = compiler.getARMFloatRegisterController();
+
+            // Mark target register as in-use so nested expressions don't modify it
+            floatController.markAsUsed(floatReg);
+
+            // mettre la valeur d'operande gauche dans register
+            getLeftOperand().codeGenExprARM(compiler, floatReg);
+
+            // on cherche un registre libre
+            ARMFloatRegister freeReg = floatController.getFreeRegister();
+
+            // cas registre libre trouve
+            if (freeReg!= null)
+            {
+                getRightOperand().codeGenExprARM(compiler, freeReg);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMUL(floatReg, floatReg, freeReg));
+                // on n a pas encore besoin du registre, on le libere
+                floatController.releaseRegister(freeReg);
+            }
+
+            // cas pas de registre libre
+            else
+            {
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(ARMRegister.getR(13), ARMRegister.getR(13), new ARMImmediateInteger(4)));
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VSTR(floatReg, new fr.ensimag.arm.pseudocode.ARMRegisterOffset(0, ARMRegister.getR(13))));
+                getRightOperand().codeGenExprARM(compiler, floatReg);
+                // Utiliser S0 comme registre temporaire 
+                ARMFloatRegister tempReg = ARMFloatRegister.getS(0);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(tempReg, floatReg));
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VLDR(floatReg, new fr.ensimag.arm.pseudocode.ARMRegisterOffset(0, ARMRegister.getR(13))));
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADD(ARMRegister.getR(13), ARMRegister.getR(13), new ARMImmediateInteger(4)));
+                // Multiplication: floatReg = floatReg * tempReg
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMUL(floatReg, floatReg, tempReg));
+            }
+            return;
+        }
+
+        // cas int
+        else
+        {
+            ARMRegister intReg = (ARMRegister) register;
+            ARMRegisterController registerController = compiler.getARMRegisterController();
+
+            // mettre la valeur d'operande gauche dans register
+            getLeftOperand().codeGenExprARM(compiler, intReg);
+
+            // on cherche un registre libre
+            ARMRegister freeReg = registerController.getFreeRegister();
+
+            // cas registre libre trouve
+            if (freeReg!= null)
+            {
+                getRightOperand().codeGenExprARM(compiler, freeReg);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MUL(intReg, intReg, freeReg));
+                // on n a pas encore besoin du registre, on le libere
+                registerController.releaseRegister();
+            }
+
+            // cas pas de registre libre
+            else
+            {
+                // je suis la methode du poly
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(intReg));
+                getRightOperand().codeGenExprARM(compiler, intReg);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.R0, intReg)); // on utilise R0 comme registre temporaire
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(intReg));
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MUL(intReg, intReg, ARMRegister.R0));
+            }
+        }
+    }
+
 
 
     @Override

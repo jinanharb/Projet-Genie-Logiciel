@@ -11,6 +11,7 @@ import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
+import fr.ensimag.arm.pseudocode.ARMOperand;
 
 /**
  * @author gl18
@@ -82,5 +83,10 @@ public class Initialization extends AbstractInitialization {
     @Override
     protected void codeGenInit(DecacCompiler compiler, GPRegister register, fr.ensimag.deca.context.Type type){
         expression.codeGenExpr(compiler, register);
+    }
+
+    // added for ARM
+    protected void codeGenInitARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register, fr.ensimag.deca.context.Type type){
+        expression.codeGenExprARM(compiler, register);
     }
 }

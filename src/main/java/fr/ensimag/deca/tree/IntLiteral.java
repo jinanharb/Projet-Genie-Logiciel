@@ -10,6 +10,11 @@ import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.arm.pseudocode.instructions.MOV;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+
 
 /**
  * Integer literal
@@ -60,5 +65,21 @@ public class IntLiteral extends AbstractExpr {
     @Override
     protected void codeGenExpr(DecacCompiler compiler, GPRegister register) {
         compiler.addInstruction(new LOAD(value, register));
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        ARMRegister intReg = (ARMRegister) register;
+        compiler.addARMInstruction(new MOV(intReg, new ARMImmediateInteger(value)));
+    }
+
+    @Override
+    protected void codeGenPrintARM(DecacCompiler compiler) 
+    {
+        codeGenExprARM(compiler, ARMRegister.getR(0));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(
+            new fr.ensimag.arm.pseudocode.Label("print_int")));
     }
 }

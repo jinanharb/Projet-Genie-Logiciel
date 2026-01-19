@@ -16,6 +16,9 @@ import fr.ensimag.ima.pseudocode.Register;
 import fr.ensimag.ima.pseudocode.instructions.CMP;
 import fr.ensimag.ima.pseudocode.instructions.BEQ;
 import fr.ensimag.ima.pseudocode.instructions.BRA;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
 
 /**
  * Full if/else if/else statement.
@@ -69,6 +72,34 @@ public class IfThenElse extends AbstractInst {
         elseBranch.codeGenListInst(compiler);
         // fin
         compiler.addLabel(endLabel);
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
+        condition.codeGenExprARM(compiler, ARMRegister.R0);
+
+        int id = compiler.getLabelCounter();
+        fr.ensimag.arm.pseudocode.Label elseLabel = new fr.ensimag.arm.pseudocode.Label("if_else_" + id);
+        fr.ensimag.arm.pseudocode.Label endLabel = new fr.ensimag.arm.pseudocode.Label("if_end_" + id);
+
+        // if condition == 0 (pas satisfaite) on jump to else
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(ARMRegister.R0, new ARMImmediateInteger(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(elseLabel));
+
+        // branche then
+        thenBranch.codeGenListInstARM(compiler);
+
+        // apres then on jump a la fin
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(endLabel));
+        
+        // branche else
+        compiler.addARMLabel(elseLabel);
+        elseBranch.codeGenListInstARM(compiler);
+
+        // fin
+        compiler.addARMLabel(endLabel);
     }
 
     @Override

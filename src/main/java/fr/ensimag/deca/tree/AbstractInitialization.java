@@ -32,4 +32,7 @@ public abstract class AbstractInitialization extends Tree {
      */
     protected abstract void codeGenInit(DecacCompiler compiler, GPRegister register, fr.ensimag.deca.context.Type type);
 
+    // added for ARM
+    protected abstract void codeGenInitARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register, fr.ensimag.deca.context.Type type);
+
 }

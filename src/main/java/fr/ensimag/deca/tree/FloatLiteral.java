@@ -15,6 +15,13 @@ import fr.ensimag.ima.pseudocode.ImmediateFloat;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.FLOAT;
 import fr.ensimag.ima.pseudocode.ImmediateFloat;;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateFloat;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.instructions.VMOV;
+import fr.ensimag.arm.pseudocode.instructions.LDR;
 
 
 /**
@@ -73,4 +80,27 @@ public class FloatLiteral extends AbstractExpr {
         compiler.addInstruction(new LOAD(new ImmediateFloat(this.getValue()), register));
     }
 
+    // added for ARM 
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        ARMFloatRegister floatReg = (ARMFloatRegister) register;
+        
+        // Convert float to IEEE-754 32-bit representation
+        int bits = Float.floatToRawIntBits(this.getValue());
+        
+        // Load IEEE-754 bits into a temporary ARM register (R2)
+        ARMRegister tempReg = ARMRegister.getR(2);
+        compiler.addARMInstruction(new LDR(tempReg, new ARMImmediateInteger(bits, true)));
+        
+        // Move from ARM register to VFP register
+        compiler.addARMInstruction(new VMOV(floatReg, tempReg));
+    }
+
+    @Override
+    protected void codeGenPrintARM(DecacCompiler compiler) {
+        codeGenExprARM(compiler, ARMFloatRegister.getS(0));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(
+            new fr.ensimag.arm.pseudocode.Label("print_float")));
+    }
 }

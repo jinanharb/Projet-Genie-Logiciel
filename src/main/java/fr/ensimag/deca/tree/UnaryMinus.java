@@ -7,6 +7,12 @@ import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.OPP;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.instructions.RSB;
+import fr.ensimag.arm.pseudocode.instructions.VNEG;
 
 /**
  * @author gl18
@@ -35,6 +41,24 @@ public class UnaryMinus extends AbstractUnaryExpr {
         getOperand().codeGenExpr(compiler, register);
 
         compiler.addInstruction(new OPP(register, register));
+    }
+
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        getOperand().codeGenExprARM(compiler, register);
+
+        // Check if it's a float or int register
+        if (register instanceof ARMFloatRegister) 
+        {
+            ARMFloatRegister floatReg = (ARMFloatRegister) register;
+            compiler.addARMInstruction(new VNEG(floatReg, floatReg));
+        } 
+        else 
+        {
+            ARMRegister intReg = (ARMRegister) register;
+            compiler.addARMInstruction(new RSB(intReg, intReg, new ARMImmediateInteger(0)));
+        }
     }
 
     @Override

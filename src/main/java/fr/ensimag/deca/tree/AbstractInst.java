@@ -34,6 +34,13 @@ public abstract class AbstractInst extends Tree {
      */
     protected abstract void codeGenInst(DecacCompiler compiler);
 
+    // added for ARM
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
+        // j'utilise une exception pour savoir si une sous-classe n'a pas l'implemente
+        throw new UnsupportedOperationException("codeGenInstARM not implemented for " + this.getClass().getSimpleName());
+    }
+
 
     /**
      * Decompile the tree, considering it as an instruction.

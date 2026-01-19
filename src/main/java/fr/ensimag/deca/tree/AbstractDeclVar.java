@@ -34,4 +34,7 @@ public abstract class AbstractDeclVar extends Tree {
      */
     protected abstract void codeGenDeclVar(DecacCompiler compiler);
     public abstract AbstractIdentifier getVarName() ;
+
+    // added for ARM
+    protected abstract void codeGenDeclVarARM(DecacCompiler compiler);
 }

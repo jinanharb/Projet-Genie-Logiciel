@@ -10,6 +10,12 @@ import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.deca.context.FieldDefinition;
 import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.STORE;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
+import fr.ensimag.arm.pseudocode.instructions.STR;
+import fr.ensimag.arm.pseudocode.instructions.VSTR;
 
 /**
  * Assignment, i.e. lvalue = expr.
@@ -52,6 +58,41 @@ public class Assign extends AbstractBinaryExpr {
             throw new UnsupportedOperationException("Assignment to " + left.getClass().getSimpleName() + " not implemented");
         }
 
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        // Calculate right operand into the register
+        getRightOperand().codeGenExprARM(compiler, register);
+        
+        // Store value to left operand (variable)
+        Identifier leftId = (Identifier) this.getLeftOperand();
+        int offset = compiler.getARMVariableOffset(leftId.getVariableDefinition());
+        ARMRegisterOffset memAddr = new ARMRegisterOffset(offset, ARMRegister.SP);
+        
+        // Check if it's a float or int register
+        if (register instanceof ARMFloatRegister) 
+        {
+            ARMFloatRegister floatReg = (ARMFloatRegister) register;
+            compiler.addARMInstruction(new VSTR(floatReg, memAddr));
+        } else 
+        {
+            ARMRegister intReg = (ARMRegister) register;
+            compiler.addARMInstruction(new STR(intReg, memAddr));
+        }
+    }
+
+    // added for ARM - Assign can be used as instruction
+    @Override
+    protected void codeGenInstARM(DecacCompiler compiler) {
+        fr.ensimag.arm.pseudocode.ARMRegister register = compiler.getARMRegisterController().getFreeRegister();
+        if (register == null) {
+            register = fr.ensimag.arm.pseudocode.ARMRegister.getR(2); // fallback to R2
+        }
+        codeGenExprARM(compiler, register);
+        compiler.getARMRegisterController().releaseRegister();
     }
 
     @Override

@@ -50,6 +50,11 @@ public class CompilerOptions {
         return warning;
     }
     
+    // added for ARM
+    public boolean getArmTarget() {
+        return armTarget;
+    }
+    
     public List<File> getSourceFiles() {
         return Collections.unmodifiableList(sourceFiles);
     }
@@ -63,6 +68,8 @@ public class CompilerOptions {
     private boolean noCheck; //pour l option supprime les test a l execution des point 11.1 et 11.3
     private int RegisterNumber =15 ;// pour l option -rX limite les registres de R0 a R{X-1}
     private boolean warning ; // pour l option -w permet l affichage des warnings 
+    // added pour l option -arm generation code ARM au lieu de IMA
+    private boolean armTarget = false; 
     private List<File> sourceFiles = new ArrayList<File>(); 
 
     
@@ -91,6 +98,12 @@ public class CompilerOptions {
                 case "-w":
                     warning = true;
                     break;
+
+                //added for arm
+                case "-arm":
+                    armTarget = true;
+                    break;
+                    
                 default:
                     if (arg.startsWith("-")) {
                         throw new CLIException("Unknown option: " + arg);

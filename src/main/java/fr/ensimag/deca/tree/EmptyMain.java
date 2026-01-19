@@ -22,6 +22,12 @@ public class EmptyMain extends AbstractMain {
         throw new UnsupportedOperationException("not yet implemented");
     }
 
+    // added for ARM
+    @Override
+    protected void codeGenMainARM(DecacCompiler compiler) {
+        // Empty main for ARM - no code to generate
+    }
+
     @Override
     public int getNbVariables() {
         return 0;

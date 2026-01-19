@@ -21,6 +21,13 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.apache.log4j.Logger;
 import fr.ensimag.deca.codegen.RegisterController;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMProgram;
+import fr.ensimag.deca.codegen.ARMRegisterController;
+import fr.ensimag.deca.codegen.ARMFloatRegisterController;
+import java.util.HashMap;
+import java.util.Map;
+import fr.ensimag.deca.context.VariableDefinition;
 
 /**
  * Decac compiler instance.
@@ -60,6 +67,21 @@ public class DecacCompiler {
  
 
     private final RegisterController registerController ;
+    // added for ARM
+    private final ARMRegisterController armRegisterController;
+
+    private final ARMFloatRegisterController armFloatRegisterController = new ARMFloatRegisterController(31);
+    
+    // Track if division is used 
+    private boolean usesDivision = false;
+    private boolean usesModulo = false;
+    private boolean usesArithmetic = false; // Track if arithmetic operations that can overflow are used
+
+    // Track data section strings for ARM 
+    private StringBuilder dataSection = new StringBuilder();
+    private int stringLabelCounter = 0;
+    public boolean usesPrint = false; // Track if any print function is used
+    
     /**
      * Portable newline character.
      */
@@ -71,11 +93,108 @@ public class DecacCompiler {
         this.source = source;
         this.offsetVtable=2 ;
         this.registerController = new RegisterController(compilerOptions.getRegisterNumber()-1);
+        this.armRegisterController = new ARMRegisterController(compilerOptions.getRegisterNumber()-1);
     }
 
-    public RegisterController getRegisterController() {
+    public RegisterController getRegisterController() 
+    {
         return registerController;
     }
+
+    public ARMRegisterController getARMRegisterController() 
+    {
+        return this.armRegisterController;
+    }
+
+    public ARMFloatRegisterController getARMFloatRegisterController() 
+    {
+        return armFloatRegisterController;
+    }
+    
+    public void setUsesDivision(boolean value) 
+    {
+        this.usesDivision = value;
+    }
+    
+    public boolean getUsesDivision() 
+    {
+        return this.usesDivision;
+    }
+    
+    public void setUsesModulo(boolean value) 
+    {
+        this.usesModulo = value;
+    }
+    
+    public boolean getUsesModulo() 
+    {
+        return this.usesModulo;
+    }
+    
+    public void setUsesArithmetic(boolean value) 
+    {
+        this.usesArithmetic = value;
+    }
+    
+    public boolean getUsesArithmetic() 
+    {
+        return this.usesArithmetic;
+    }
+
+    public String addDataString(String str)
+    {
+        String label = "str_" + (stringLabelCounter++);
+        // Remove surrounding quotes if present (StringLiteral.getValue() includes them)
+        String cleanStr = str;
+        if (cleanStr.startsWith("\"") && cleanStr.endsWith("\"")) {
+            cleanStr = cleanStr.substring(1, cleanStr.length() - 1);
+        }
+        dataSection.append(label).append(": .asciz \"").append(escapeString(cleanStr)).append("\"\n");
+        return label;
+    }
+    
+    public void addDataWithLabel(String label, String str)
+    {
+        dataSection.append(label).append(": .asciz \"").append(escapeString(str)).append("\"\n");
+    }
+
+    public String getDataSection()
+    {
+        return dataSection.toString();
+    }   
+
+    private String escapeString(String str)
+    {
+        return str.replace("\\", "\\\\")
+                  .replace("\n", "\\n")
+                  .replace("\t", "\\t");
+    }
+
+    public void addARMLine(String line)
+    {
+        armProgram.add(new fr.ensimag.arm.pseudocode.Directive(line));
+    }
+    
+    public void prependARMDirective(String line)
+    {
+        armProgram.addFirst(new fr.ensimag.arm.pseudocode.Directive(line));
+    }
+    
+    public int getARMProgramSize()
+    {
+        return armProgram.getSize();
+    }
+    
+    public void insertARMInstructionAt(int position, fr.ensimag.arm.pseudocode.Instruction instruction)
+    {
+        armProgram.insertAt(position, new fr.ensimag.arm.pseudocode.Line(instruction));
+    }
+    
+    public void insertARMCommentAt(int position, String comment)
+    {
+        armProgram.insertAt(position, new fr.ensimag.arm.pseudocode.Line(comment));
+    }
+    
     /**
      * Source file associated with this compiler instance.
      */
@@ -96,14 +215,26 @@ public class DecacCompiler {
      * fr.ensimag.ima.pseudocode.IMAProgram#add(fr.ensimag.ima.pseudocode.AbstractLine)
      */
     public void add(AbstractLine line) {
-        program.add(line);
+        imaProgram.add(line);    
+    }
+
+    // added for ARM
+
+    public void addARM(fr.ensimag.arm.pseudocode.AbstractLine line) {
+        armProgram.add(line);    
     }
 
     /**
      * @see fr.ensimag.ima.pseudocode.IMAProgram#addComment(java.lang.String)
      */
     public void addComment(String comment) {
-        program.addComment(comment);
+        imaProgram.addComment(comment);
+    }
+
+    // added for ARM
+    public void addARMComment(String comment) 
+    {
+        armProgram.addComment(comment);
     }
 
     /**
@@ -111,7 +242,13 @@ public class DecacCompiler {
      * fr.ensimag.ima.pseudocode.IMAProgram#addLabel(fr.ensimag.ima.pseudocode.Label)
      */
     public void addLabel(Label label) {
-        program.addLabel(label);
+        imaProgram.addLabel(label);
+    }
+
+    // added for ARM
+    public void addARMLabel(fr.ensimag.arm.pseudocode.Label label) 
+    {
+        armProgram.addLabel(label);
     }
 
     /**
@@ -119,7 +256,12 @@ public class DecacCompiler {
      * fr.ensimag.ima.pseudocode.IMAProgram#addInstruction(fr.ensimag.ima.pseudocode.Instruction)
      */
     public void addInstruction(Instruction instruction) {
-        program.addInstruction(instruction);
+        imaProgram.addInstruction(instruction);
+    }
+
+    // added for ARM
+    public void addARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction) {
+        armProgram.addARMInstruction(instruction);
     }
 
     /**
@@ -128,15 +270,39 @@ public class DecacCompiler {
      * java.lang.String)
      */
     public void addInstruction(Instruction instruction, String comment) {
-        program.addInstruction(instruction, comment);
+        imaProgram.addInstruction(instruction, comment);
+    }
+
+    // added for ARM
+    public void addARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction, String comment) {
+        armProgram.addARMInstruction(instruction, comment);
+    }
+
+    //Add ARM instruction at the BEGINNING of the program 
+    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction) {
+        armProgram.addFirst(instruction);
+    }
+
+    //Add ARM instruction at the BEGINNING with comment
+    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction, String comment) {
+        armProgram.addFirst(instruction, comment);
+    }
+
+    //Add ARM comment at the BEGINNING
+    public void prependARMComment(String comment) {
+        armProgram.addFirst(new fr.ensimag.arm.pseudocode.Line(comment));
     }
     
     /**
      * @see 
      * fr.ensimag.ima.pseudocode.IMAProgram#display()
      */
-    public String displayIMAProgram() {
-        return program.display();
+    public String displayProgram() {
+        if (compilerOptions.getArmTarget()) {
+            return armProgram.display();
+        } else {
+            return imaProgram.display();
+        }
     }
     
     private final CompilerOptions compilerOptions;
@@ -144,7 +310,9 @@ public class DecacCompiler {
     /**
      * The main program. Every instruction generated will eventually end up here.
      */
-    private final IMAProgram program = new IMAProgram();
+    private final IMAProgram imaProgram = new IMAProgram();
+    // added for ARM
+    private final ARMProgram armProgram = new ARMProgram();
  
 
     /** The global environment for types (and the symbolTable) */
@@ -158,18 +326,34 @@ public class DecacCompiler {
 
 
     private int globalVarRank = 0; // Le compteur k
+    // added for ARM - map to store ARM stack offsets for variables
+    private Map<VariableDefinition, Integer> armVariableOffsets = new HashMap<>();
 
 /**
  pour le codegen afin de placer les variables globales en memoire
  */
     public int getIncrementglobalVarRank() {
         this.globalVarRank += 1;
-        return this.globalVarRank ;
-        
+        return this.globalVarRank ;   
     }
+    
     public int getglobalVarRank() {
         return this.globalVarRank ;
         
+    }
+
+    // added for ARM: store and retrieve ARM stack offsets
+    public void setARMVariableOffset(VariableDefinition varDef, int offset) 
+    {
+        armVariableOffsets.put(varDef, offset);
+    }
+
+    public int getARMVariableOffset(VariableDefinition varDef) {
+        Integer offset = armVariableOffsets.get(varDef);
+        if (offset == null) {
+            throw new DecacInternalError("ARM offset not found for variable");
+        }
+        return offset;
     }
 
 
@@ -260,7 +444,7 @@ public class DecacCompiler {
         addComment("start main program");
         prog.codeGenProgram(this);
         addComment("end main program");
-        LOG.debug("Generated assembly code:" + nl + program.display());
+        LOG.debug("Generated assembly code:" + nl + displayProgram());
         LOG.info("Output file assembly file is: " + destName);
 
         FileOutputStream fstream = null;
@@ -272,7 +456,8 @@ public class DecacCompiler {
 
         LOG.info("Writing assembler file ...");
 
-        program.display(new PrintStream(fstream));
+        PrintStream ps = new PrintStream(fstream);
+        ps.print(displayProgram());
         LOG.info("Compilation of " + sourceName + " successful.");
         return false;
     }

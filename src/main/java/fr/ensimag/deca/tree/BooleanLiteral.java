@@ -46,6 +46,14 @@ public class BooleanLiteral extends AbstractExpr {
     }
 
     @Override
+    public void codeGenExprARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) {
+        int intvalue = this.getValue() ? 1 : 0;
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(
+            (fr.ensimag.arm.pseudocode.ARMRegister) register, 
+            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(intvalue)));
+    }
+
+    @Override
     public void decompile(IndentPrintStream s) {
         s.print(Boolean.toString(value));
     }

@@ -9,6 +9,10 @@ import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.Register;
 import fr.ensimag.ima.pseudocode.instructions.CMP;
 import fr.ensimag.ima.pseudocode.instructions.SEQ;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMOperand;
 
 /**
  *
@@ -41,6 +45,20 @@ public class Not extends AbstractUnaryExpr {
 
         // SEQ met 1 dans register si register == 0
         compiler.addInstruction(new SEQ(register));
+    }
+
+    // added for ARM
+    @Override
+    public void codeGenExprARM(DecacCompiler compiler, ARMOperand register)
+    {
+        getOperand().codeGenExprARM(compiler, register);
+
+        // compare register with 0
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP((ARMRegister) register, new ARMImmediateInteger(0)));
+
+        // if register == 0, set register to 1 else set to 0
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOVEQ((ARMRegister) register, new ARMImmediateInteger(1)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOVNE((ARMRegister) register, new ARMImmediateInteger(0)));
     }
 
     @Override

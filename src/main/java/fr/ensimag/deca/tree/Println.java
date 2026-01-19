@@ -24,6 +24,18 @@ public class Println extends AbstractPrint {
         compiler.addInstruction(new WNL());
     }
 
+    //added for ARM
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
+        compiler.usesPrint = true; // Mark that print functions are used
+        for (AbstractExpr a : getArguments().getList()) 
+        {
+            a.codeGenPrintARM(compiler);
+        }
+        //ajout de l instruction pour le saut de ligne
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(new fr.ensimag.arm.pseudocode.Label("print_newline")));
+    }
+
     @Override
     String getSuffix() {
         return "ln";

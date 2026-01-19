@@ -21,6 +21,10 @@ import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.deca.tools.SymbolTable.Symbol;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
 
 /**
  * Deca Identifier
@@ -230,6 +234,31 @@ public class Identifier extends AbstractIdentifier {
     protected void codeGenExpr(DecacCompiler compiler, GPRegister register) {
         // on va maintenant stocke l identifieur de la variable dans le registre
         compiler.addInstruction(new LOAD(this.getVariableDefinition().getOperand() , register));
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        // Get variable's stack offset from compiler's map
+        int offset = compiler.getARMVariableOffset(this.getVariableDefinition());
+
+        // cas float
+        if (register instanceof ARMFloatRegister)
+        {
+            ARMFloatRegister floatReg = (ARMFloatRegister) register;
+            ARMRegisterOffset memAddr = new ARMRegisterOffset(offset, ARMRegister.R13);
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VLDR(floatReg, memAddr));
+            return;
+        }
+
+        // cas int
+        else
+        {
+            ARMRegister intReg = (ARMRegister) register;
+            ARMRegisterOffset memAddr = new ARMRegisterOffset(offset, ARMRegister.R13);
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(intReg, memAddr));
+        }
     }
 
     @Override

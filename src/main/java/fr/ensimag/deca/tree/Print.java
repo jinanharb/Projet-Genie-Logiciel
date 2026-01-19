@@ -15,7 +15,15 @@ public class Print extends AbstractPrint {
         super(printHex, arguments);
     }
 
-
+    //added for ARM
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
+        for (AbstractExpr a : getArguments().getList()) 
+        {
+            a.codeGenPrintARM(compiler);
+        }
+        // No newline for print()
+    }
 
     @Override
     String getSuffix() {

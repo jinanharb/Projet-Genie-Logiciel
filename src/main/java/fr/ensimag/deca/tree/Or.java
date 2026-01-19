@@ -10,6 +10,11 @@ import fr.ensimag.ima.pseudocode.instructions.CMP;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.BRA;
 import fr.ensimag.ima.pseudocode.instructions.BNE;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMLabelOperand;
 
 /**
  *
@@ -58,8 +63,36 @@ public class Or extends AbstractOpBool {
         compiler.addInstruction(new LOAD( new ImmediateInteger(1), register));
 
         compiler.addLabel(endLabel);
+    }
 
+    // added for ARM
+    @Override
+    public void codeGenExprARM(DecacCompiler compiler, ARMOperand register)
+    {
+        int labelCounter = compiler.getLabelCounter();
+        fr.ensimag.arm.pseudocode.Label endLabel = new fr.ensimag.arm.pseudocode.Label("or_end_" + labelCounter);
+        fr.ensimag.arm.pseudocode.Label trueLabel = new fr.ensimag.arm.pseudocode.Label("or_true_" + labelCounter);
 
+        getLeftOperand().codeGenExprARM(compiler, register);
+
+        // si left pas 0, jump(short-circuit) to trueLabel
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP((ARMRegister) register, new ARMImmediateInteger(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BNE(trueLabel));
+
+        // sinon on evalue right
+        getRightOperand().codeGenExprARM(compiler, register);
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP((ARMRegister) register, new ARMImmediateInteger(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BNE(trueLabel));
+
+        // la on est sur que le resultat est faux
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(endLabel));
+
+        // trueLabel: on stocke 1 dans le resultat
+        compiler.addARMLabel(trueLabel);
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV((ARMRegister) register, new ARMImmediateInteger(1)));
+
+        // endLabel
+        compiler.addARMLabel(endLabel);
     }
 
     @Override

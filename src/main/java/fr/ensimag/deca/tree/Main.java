@@ -55,6 +55,19 @@ public class Main extends AbstractMain {
         compiler.addComment("Beginning of main instructions:");
         insts.codeGenListInst(compiler);
     }
+
+    // added for ARM
+
+    protected void codeGenMainARM(DecacCompiler compiler) 
+    {
+        compiler.addARMComment("Start of ARM Main code");
+
+        compiler.addARMComment("Declarations of variables:");
+
+        declVariables.codeGenListDeclVarARM(compiler);
+        compiler.addARMComment("Beginning of main instructions:");
+        insts.codeGenListInstARM(compiler);
+    }
     
     @Override
     public void decompile(IndentPrintStream s) {

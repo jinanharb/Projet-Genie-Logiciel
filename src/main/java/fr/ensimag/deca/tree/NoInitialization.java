@@ -11,6 +11,11 @@ import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.ImmediateFloat;
+import fr.ensimag.arm.pseudocode.instructions.MOV;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
 
 /**
  * Absence of initialization (e.g. "int x;" as opposed to "int x =
@@ -48,6 +53,22 @@ public class NoInitialization extends AbstractInitialization {
             compiler.addInstruction(new LOAD(new ImmediateFloat(0.0f), register));
         } else {
             compiler.addInstruction(new LOAD(0, register));
+        }
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenInitARM(fr.ensimag.deca.DecacCompiler compiler, ARMOperand register, fr.ensimag.deca.context.Type type) 
+    {
+        // Default initialization: 0 for int, 0.0 for float
+        if (type.isFloat()) 
+        {
+            ARMFloatRegister floatReg = (ARMFloatRegister) register;
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(floatReg, new fr.ensimag.arm.pseudocode.ARMImmediateFloat(0.0f)));
+        } else 
+        {
+            ARMRegister intReg = (ARMRegister) register;
+            compiler.addARMInstruction(new MOV(intReg, new ARMImmediateInteger(0)));
         }
     }
 

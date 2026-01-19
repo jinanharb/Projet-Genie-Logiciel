@@ -21,6 +21,13 @@ import fr.ensimag.ima.pseudocode.instructions.WSTR;
 import fr.ensimag.ima.pseudocode.Register;
 
 
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
+import fr.ensimag.arm.pseudocode.ARMRegisterIndexed;
+import java.util.Arrays;
+
 /**
  * Deca complete program (class definition plus main block)
  *
@@ -79,6 +86,18 @@ public class Program extends AbstractProgram {
         int d1 ;//pour la taille max de la pille de tout le programme 
         int d2 ;//tables des methodes + variables globales
         compiler.addInstruction(new TSTO(200));
+
+        //added for ARM
+        if (compiler.getCompilerOptions().getArmTarget()) 
+        {
+            codeGenProgramARM(compiler);
+            return;
+        }
+
+        //teste TSTO avec le nombre de variables globales
+        int k = main.getNbVariables();
+        compiler.addInstruction(new TSTO(k));
+
         //BOV pile_pleine
         compiler.addInstruction(new BOV(new Label("pile_pleine")));
         //ADDSP : table des methodes + variables Globales
@@ -147,6 +166,195 @@ public class Program extends AbstractProgram {
         }
             
     }
+
+
+    //added for ARM
+    public void codeGenProgramARM(DecacCompiler compiler) 
+    {
+        compiler.addARMLine(".text");
+        compiler.addARMLine(".global main");
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("main"));
+
+        compiler.addARMComment("ARM Main program");
+
+        int nbVars = main.getNbVariables();
+        
+        // Save position for prologue insertion
+        int prologuePosition = compiler.getARMProgramSize();
+        
+        main.codeGenMainARM(compiler);
+
+        // Check which registers were actually used
+        int maxUsed = compiler.getARMRegisterController().getMaxUsedRegister();
+        
+        // Calculate how many registers will be pushed (R4 to maxUsed)
+        int numPushedRegs = (maxUsed >= 4) ? (maxUsed - 4 + 1) : 0;
+        int pushedBytes = numPushedRegs * 4;
+        
+        int stackSpace = nbVars * 4;
+        
+        // Total stack change must be 8-byte aligned (AAPCS requirement)
+        int totalStackChange = pushedBytes + stackSpace;
+        if (totalStackChange > 0) 
+        {
+            int alignedTotal = ((totalStackChange + 7) / 8) * 8;
+            stackSpace = alignedTotal - pushedBytes;
+        }
+        
+        // Branch to skip error handlers
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(new fr.ensimag.arm.pseudocode.Label("end_main")));
+        
+        // Generic error exit handler - used by all error types
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("error_exit"));
+        compiler.addARMComment("Generic error handler - cleanup and exit with code 1");
+        
+        // Restore stack and registers before exiting
+        if (stackSpace > 0)
+        {
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADD(
+                ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackSpace)));
+        }
+        if (maxUsed >= 4) 
+        {
+            for (int i = maxUsed; i >= 4; i--) 
+            {
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(
+                    ARMRegister.getR(i)));
+            }
+        }
+        
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(0), new ARMImmediateInteger(1)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(7), new ARMImmediateInteger(1))); // syscall: exit
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SWI(new ARMImmediateInteger(0)));
+        
+        // Specific error labels that jump to generic handler
+        if (compiler.getUsesDivision()) 
+        {
+            compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("div_by_zero"));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(new fr.ensimag.arm.pseudocode.Label("error_exit")));
+        }
+        
+        if (compiler.getUsesModulo()) 
+        {
+            compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("modul_by_zero"));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(new fr.ensimag.arm.pseudocode.Label("error_exit")));
+        }
+        
+        if (compiler.getUsesArithmetic()) 
+        {
+            compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("arithmetic_overflow"));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(new fr.ensimag.arm.pseudocode.Label("error_exit")));
+        }
+        
+        // Normal exit path
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("end_main"));
+        
+        if (stackSpace > 0)
+        {
+            compiler.addARMComment("Restoring stack pointer");
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADD(
+                ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackSpace)));
+        }
+
+        if (maxUsed >= 4) 
+        {
+            compiler.addARMComment("Restoring callee-saved registers (R4-R" + maxUsed + ")");
+            for (int i = maxUsed; i >= 4; i--) 
+            {
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(
+                    ARMRegister.getR(i)));
+            }
+        }
+        
+        // Exit with success code 0
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(0), new ARMImmediateInteger(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(7), new ARMImmediateInteger(1)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SWI(new ARMImmediateInteger(0)));
+        
+        // Only emit helper functions if println was used
+        if (compiler.usesPrint)
+        {
+        // Helper function: print_int (prints value in R0 using printf)
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("print_int"));
+        compiler.addARMComment("Call printf with format \"%d\"");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(ARMRegister.LR));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(1), ARMRegister.getR(0))); // value to R1
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(ARMRegister.getR(0), new fr.ensimag.arm.pseudocode.ARMLabelOperand("fmt_int"))); // format string to R0
+        compiler.addARMLine("    bl printf");
+        // Flush stdout to ensure immediate output (fflush(NULL) flushes all streams)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(0), new ARMImmediateInteger(0)));
+        compiler.addARMLine("    bl fflush");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(ARMRegister.LR));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BX(ARMRegister.LR));
+        
+        // Helper function: print_float (prints value in S0 using printf)
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("print_float"));
+        compiler.addARMComment("Call printf with format \"%.2f\" - convert to double and pass in R1:R2");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(ARMRegister.LR));
+        // Convert S0 (float32) to D0 (float64/double)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VCVT_F64_F32(ARMFloatRegister.getD(0), ARMFloatRegister.getS(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(ARMRegister.getR(1), ARMRegister.getR(2), ARMFloatRegister.getD(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(ARMRegister.getR(0), new fr.ensimag.arm.pseudocode.ARMLabelOperand("fmt_float"))); // format string
+        compiler.addARMLine("    bl printf");
+        // Flush stdout to ensure immediate output (fflush(NULL) flushes all streams)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(0), new ARMImmediateInteger(0)));
+        compiler.addARMLine("    bl fflush");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(ARMRegister.LR));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BX(ARMRegister.LR));
+        
+        // Helper function: print_newline
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("print_newline"));
+        compiler.addARMComment("Call printf with newline");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(ARMRegister.LR));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(ARMRegister.getR(0), new fr.ensimag.arm.pseudocode.ARMLabelOperand("fmt_newline")));
+        compiler.addARMLine("    bl printf");
+        // Flush stdout to ensure immediate output (fflush(NULL) flushes all streams)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.getR(0), new ARMImmediateInteger(0)));
+        compiler.addARMLine("    bl fflush");
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(ARMRegister.LR));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BX(ARMRegister.LR));
+        
+        // Data section - format strings for printf
+        compiler.addARMLine(".data");
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("fmt_int"));
+        compiler.addARMLine(".asciz \"%d\"");
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("fmt_float"));
+        compiler.addARMLine(".asciz \"%.2f\"");
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label("fmt_newline"));
+        compiler.addARMLine(".asciz \"\\n\"");
+        
+        // Add .note.GNU-stack section to suppress executable stack warning
+        compiler.addARMLine(".section .note.GNU-stack,\"\",%progbits");
+        }
+
+
+        compiler.addARMComment("End of ARM Main program");
+        
+        // Insert prologue at saved position (after main: label)
+        if (stackSpace > 0) 
+        {
+            compiler.insertARMInstructionAt(prologuePosition, new fr.ensimag.arm.pseudocode.instructions.SUB(
+                ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackSpace)));
+        }
+
+        if (maxUsed >= 4) 
+        {
+            for (int i = maxUsed; i >= 4; i--) 
+            {
+                compiler.insertARMInstructionAt(prologuePosition, new fr.ensimag.arm.pseudocode.instructions.PUSH(
+                    ARMRegister.getR(i)));
+            }
+            compiler.insertARMCommentAt(prologuePosition, "Saving callee-saved registers (R4-R" + maxUsed + ")");
+        }
+        
+        // Prepend data section at the very beginning if needed
+        if (!compiler.getDataSection().isEmpty() || compiler.usesPrint)
+        {
+            compiler.prependARMDirective(compiler.getDataSection());
+            compiler.prependARMDirective(".data");
+        }
+    }
+
 
     @Override
     public void decompile(IndentPrintStream s) {

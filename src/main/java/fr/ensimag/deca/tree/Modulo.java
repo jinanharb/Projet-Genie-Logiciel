@@ -14,6 +14,9 @@ import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.POP;
 import fr.ensimag.ima.pseudocode.instructions.PUSH;
 import fr.ensimag.ima.pseudocode.instructions.REM;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.deca.codegen.ARMRegisterController;
 
 /**
  *
@@ -75,9 +78,71 @@ public class Modulo extends AbstractOpArith {
             compiler.addInstruction(new REM( register , Register.R1));
             compiler.addInstruction(new BOV(labeldivbyzero));
             //placer le resultat dans register
-            compiler.addInstruction(new LOAD(Register.R1, register));
-            
+            compiler.addInstruction(new LOAD(Register.R1, register));         
+        }
     }
-}
+
+    //added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) 
+    {     
+        // Modulo only works on integers (verified in verifyExpr3)
+        // ARM doesn't have modulo instruction, compute: a % b = a - (a/b)*b
+
+        ARMRegister intReg = (ARMRegister) register;
+        ARMRegisterController registerController = compiler.getARMRegisterController();
+        
+        getLeftOperand().codeGenExprARM(compiler, intReg);
+        
+        ARMRegister freeReg = registerController.getFreeRegister();
+        
+        if (freeReg != null) 
+        {
+            // Evaluate divisor into free register
+            getRightOperand().codeGenExprARM(compiler, freeReg);
+            
+            // Check for modulo by zero
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(freeReg, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(new fr.ensimag.arm.pseudocode.Label("modul_by_zero")));
+            
+            // Save dividend in R1 temporarily 
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(fr.ensimag.arm.pseudocode.ARMRegister.R1));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.R1, intReg));
+            
+            // Compute a % b = a - (a/b)*b
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SDIV(intReg, fr.ensimag.arm.pseudocode.ARMRegister.R1, freeReg));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MUL(intReg, intReg, freeReg));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(intReg, fr.ensimag.arm.pseudocode.ARMRegister.R1, intReg));
+        
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(fr.ensimag.arm.pseudocode.ARMRegister.R1));
+            registerController.releaseRegister();
+        }
+        else 
+        {
+            // No free register, use stack
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(intReg));
+            
+            getRightOperand().codeGenExprARM(compiler, intReg);
+            
+            // Check for modulo by zero
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(intReg, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(new fr.ensimag.arm.pseudocode.Label("modul_by_zero")));
+            
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.R0, intReg));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(intReg));
+            
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(fr.ensimag.arm.pseudocode.ARMRegister.R4));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.R4, intReg));
+        
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SDIV(intReg, intReg, fr.ensimag.arm.pseudocode.ARMRegister.R0));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MUL(intReg, intReg, fr.ensimag.arm.pseudocode.ARMRegister.R0));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(intReg, fr.ensimag.arm.pseudocode.ARMRegister.R4, intReg));
+        
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(fr.ensimag.arm.pseudocode.ARMRegister.R4));
+        }
+    
+        // Mark that modulo is used (for error handling)
+        compiler.setUsesModulo(true);
+    }
 
 }
