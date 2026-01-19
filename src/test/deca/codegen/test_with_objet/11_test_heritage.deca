@@ -1,0 +1,19 @@
+// Test US26.1 (héritage simple sans redéfinition)
+
+class A {
+    void m1() {
+        println("A1");
+    }
+}
+
+class B extends A {
+    void m2() {
+        println("B2");
+    }
+}
+
+{
+    B obj = new B();
+    obj.m1(); // Doit afficher A1 (hérité)
+    obj.m2(); // Doit afficher B2
+}

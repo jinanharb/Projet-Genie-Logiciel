@@ -1,0 +1,38 @@
+// Test accès aux champs (US28)
+
+class A {
+    int x = 1;
+}
+
+class B extends A {
+    int y = 2;
+}
+
+class C extends B {
+    int z = 3;
+}
+
+{
+    A objA = new A();
+    B objB = new B();
+    C objC = new C();
+
+    // Test d'accès simple
+    println(objA.x); 
+
+    // Test d'accès aux attributs hérités
+    objC.x = 10;
+    objC.y = 20;
+    objC.z = 30;
+
+    if (objC.x + objC.y + objC.z == 60) {
+        println("Success");
+    } else {
+        println("Error");
+    }
+
+    // Test de visibilité via polymorphisme
+    // (Note : objB_as_A.y provoquerait une erreur de compilation)
+    A objB_as_A = objB; 
+    println(objB_as_A.x);
+}

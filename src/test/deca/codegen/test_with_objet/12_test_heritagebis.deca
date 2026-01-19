@@ -1,0 +1,19 @@
+// Test US26.2 (héritage avec redéfinition)
+
+class A {
+    void m() {
+        println("A");
+    }
+}
+
+class B extends A {
+    @Override
+    void m() {
+        println("B");
+    }
+}
+
+{
+    A obj = new B();
+    obj.m(); // Doit afficher B (polymorphisme/redéfinition)
+}

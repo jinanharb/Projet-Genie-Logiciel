@@ -1,0 +1,25 @@
+// Test accès d'attribut
+
+class A {
+    int x;
+    float y;
+}
+
+{
+    A obj = new A();
+    
+    // Test écriture
+    obj.x = 10;
+    obj.y = 5.5;
+
+    // Test lecture et calcul
+    if (obj.x == 10) {
+        println(obj.y);
+    }
+
+    obj.x = obj.x + 1;
+    
+    if (obj.x == 11) {
+        println("Success");
+    }
+}

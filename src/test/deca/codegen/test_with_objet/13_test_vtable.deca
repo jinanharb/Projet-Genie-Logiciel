@@ -1,0 +1,32 @@
+// Test US25 (table des méthodes)
+
+class A {
+    int x;
+
+    void setX(int a) {
+        this.x = a;
+    }
+
+    int getX() {
+        return this.x;
+    }
+
+    void display() {
+        println("Value: ", this.x);
+    }
+}
+
+{
+    A obj = new A();
+    
+    // Test appel procédure (void)
+    obj.setX(42);
+    
+    // Test appel fonction avec retour
+    if (obj.getX() == 42) {
+        println("Success");
+    }
+    
+    // Test affichage via méthode
+    obj.display();
+}
