@@ -14,6 +14,7 @@ import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.Label;
 import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.LEA;
+import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.NEW;
 import fr.ensimag.ima.pseudocode.instructions.STORE;
 
@@ -46,8 +47,12 @@ public class New extends AbstractExpr{
         GPRegister temp = rc.getFreeRegister();
         compiler.addInstruction(new LEA(new RegisterOffset(0, GPRegister.GB), temp));
         compiler.addInstruction(new STORE(temp, new RegisterOffset(0, register)));
+        // On commence à l'offset 1 car l'offset 0 est réservé à la vtable
+        compiler.addInstruction(new LOAD(0, temp)); // Charger la valeur 0 dans un registre temporaire
+        for (int i = 1; i < size; i++) {
+            compiler.addInstruction(new STORE(temp, new RegisterOffset(i, register)));
+        }
         rc.releaseRegister();
-        // TODO: Initialize fields to default values if not 0
     }
     
     @Override
