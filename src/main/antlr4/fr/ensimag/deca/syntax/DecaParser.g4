@@ -587,12 +587,11 @@ decl_method returns[AbstractDeclMethod tree]
     }
     | type ident OPARENT params=list_params CPARENT
       ASM OPARENT code=multi_line_string CPARENT SEMI {
-        $tree = new DeclMethodAsm(
+        $tree = new DeclMethod(
             $type.tree,
             $ident.tree,
             $params.tree,
-            $code.text,
-            $code.location
+            new MethodAsmBody(new StringLiteral($code.text))
         );
         setLocation($tree, $type.start);
     }

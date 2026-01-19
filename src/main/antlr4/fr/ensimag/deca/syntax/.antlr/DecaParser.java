@@ -1,4 +1,4 @@
-// Generated from /home/pride/gl18/gl18/src/main/antlr4/fr/ensimag/deca/syntax/DecaParser.g4 by ANTLR 4.13.1
+// Generated from /home/dieynaba/MMIS_2A/ProjetGL/gl18/src/main/antlr4/fr/ensimag/deca/syntax/DecaParser.g4 by ANTLR 4.13.1
 
     import fr.ensimag.deca.tree.*;
     import java.io.PrintStream;
@@ -3052,12 +3052,11 @@ public class DecaParser extends AbstractDecaParser {
 				setState(542);
 				match(SEMI);
 
-				        ((Decl_methodContext)_localctx).tree =  new DeclMethodAsm(
+				        ((Decl_methodContext)_localctx).tree =  new DeclMethod(
 				            ((Decl_methodContext)_localctx).type.tree,
 				            ((Decl_methodContext)_localctx).ident.tree,
 				            ((Decl_methodContext)_localctx).params.tree,
-				            ((Decl_methodContext)_localctx).code.text,
-				            ((Decl_methodContext)_localctx).code.location
+				            new MethodAsmBody(new StringLiteral(((Decl_methodContext)_localctx).code.text))
 				        );
 				        setLocation(_localctx.tree, (((Decl_methodContext)_localctx).type!=null?(((Decl_methodContext)_localctx).type.start):null));
 				    

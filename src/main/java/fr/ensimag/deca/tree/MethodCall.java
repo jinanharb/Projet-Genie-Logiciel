@@ -55,9 +55,12 @@ public class MethodCall extends AbstractExpr {
                     boolean compatible = false;
                     if (paramType.isFloat() && argType.isInt()){
                         compatible = true;
-                    } else if (argType.isClassOrNull() && paramType.isClass()){
+                    } else if (argType.isClass() && paramType.isClass()){
                         compatible = ((ClassType) argType).isSubClassOf((ClassType) paramType);
+
                     } else if (argType.sameType(paramType)){
+                        compatible = true;
+                    } else if (argType.isNull() && paramType.isClass()){
                         compatible = true;
                     }
 
