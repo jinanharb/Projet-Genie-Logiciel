@@ -160,6 +160,8 @@ inst returns[AbstractInst tree]
         }
     | RETURN expr SEMI {
             assert($expr.tree != null);
+            $tree = new Return($expr.tree);
+            setLocation($tree, $RETURN);
         }
     ;
 
@@ -471,6 +473,8 @@ literal returns[AbstractExpr tree]
         $tree = new BooleanLiteral(false);
     }
     | NULL {
+        $tree = new NullLiteral();
+        setLocation($tree, $NULL);
         
     }
 ;
