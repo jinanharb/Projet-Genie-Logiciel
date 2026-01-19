@@ -86,16 +86,12 @@ public class DeclField extends AbstractDeclField{
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        type.prettyPrint(s, prefix, false);
-        fieldName.prettyPrint(s, prefix, false);
-        initialization.prettyPrint(s, prefix, true);
+        throw new UnsupportedOperationException("Not yet supported");
     }
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        type.iter(f);
-        fieldName.iter(f);
-        initialization.iter(f);
+        throw new UnsupportedOperationException("Not yet supported");
     }
 
     @Override
