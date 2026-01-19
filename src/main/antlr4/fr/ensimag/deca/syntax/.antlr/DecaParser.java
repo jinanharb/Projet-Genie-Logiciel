@@ -149,14 +149,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_prog; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterProg(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitProg(this);
-		}
 	}
 
 	public final ProgContext prog() throws RecognitionException {
@@ -200,14 +192,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_main; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterMain(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitMain(this);
-		}
 	}
 
 	public final MainContext main() throws RecognitionException {
@@ -271,14 +255,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_block; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterBlock(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitBlock(this);
-		}
 	}
 
 	public final BlockContext block() throws RecognitionException {
@@ -327,14 +303,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_list_decl; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_decl(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_decl(this);
-		}
 	}
 
 	public final List_declContext list_decl() throws RecognitionException {
@@ -393,14 +361,6 @@ public class DecaParser extends AbstractDecaParser {
 			this.l = l;
 		}
 		@Override public int getRuleIndex() { return RULE_decl_var_set; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterDecl_var_set(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitDecl_var_set(this);
-		}
 	}
 
 	public final Decl_var_setContext decl_var_set(ListDeclVar l) throws RecognitionException {
@@ -451,14 +411,6 @@ public class DecaParser extends AbstractDecaParser {
 			this.t = t;
 		}
 		@Override public int getRuleIndex() { return RULE_list_decl_var; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_decl_var(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_decl_var(this);
-		}
 	}
 
 	public final List_decl_varContext list_decl_var(ListDeclVar l,AbstractIdentifier t) throws RecognitionException {
@@ -524,14 +476,6 @@ public class DecaParser extends AbstractDecaParser {
 			this.t = t;
 		}
 		@Override public int getRuleIndex() { return RULE_decl_var; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterDecl_var(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitDecl_var(this);
-		}
 	}
 
 	public final Decl_varContext decl_var(AbstractIdentifier t) throws RecognitionException {
@@ -597,14 +541,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_list_inst; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_inst(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_inst(this);
-		}
 	}
 
 	public final List_instContext list_inst() throws RecognitionException {
@@ -689,14 +625,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_inst; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterInst(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitInst(this);
-		}
 	}
 
 	public final InstContext inst() throws RecognitionException {
@@ -940,14 +868,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_if_then_else; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterIf_then_else(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitIf_then_else(this);
-		}
 	}
 
 	public final If_then_elseContext if_then_else() throws RecognitionException {
@@ -1087,14 +1007,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_list_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_expr(this);
-		}
 	}
 
 	public final List_exprContext list_expr() throws RecognitionException {
@@ -1163,14 +1075,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterExpr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitExpr(this);
-		}
 	}
 
 	public final ExprContext expr() throws RecognitionException {
@@ -1214,14 +1118,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_assign_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterAssign_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitAssign_expr(this);
-		}
 	}
 
 	public final Assign_exprContext assign_expr() throws RecognitionException {
@@ -1297,14 +1193,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_or_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterOr_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitOr_expr(this);
-		}
 	}
 
 	public final Or_exprContext or_expr() throws RecognitionException {
@@ -1392,14 +1280,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_and_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterAnd_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitAnd_expr(this);
-		}
 	}
 
 	public final And_exprContext and_expr() throws RecognitionException {
@@ -1488,14 +1368,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_eq_neq_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterEq_neq_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitEq_neq_expr(this);
-		}
 	}
 
 	public final Eq_neq_exprContext eq_neq_expr() throws RecognitionException {
@@ -1616,14 +1488,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_inequality_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterInequality_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitInequality_expr(this);
-		}
 	}
 
 	public final Inequality_exprContext inequality_expr() throws RecognitionException {
@@ -1793,14 +1657,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_sum_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterSum_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitSum_expr(this);
-		}
 	}
 
 	public final Sum_exprContext sum_expr() throws RecognitionException {
@@ -1915,14 +1771,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_mult_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterMult_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitMult_expr(this);
-		}
 	}
 
 	public final Mult_exprContext mult_expr() throws RecognitionException {
@@ -2055,14 +1903,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_unary_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterUnary_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitUnary_expr(this);
-		}
 	}
 
 	public final Unary_exprContext unary_expr() throws RecognitionException {
@@ -2164,14 +2004,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_select_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterSelect_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitSelect_expr(this);
-		}
 	}
 
 	public final Select_exprContext select_expr() throws RecognitionException {
@@ -2307,14 +2139,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_primary_expr; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterPrimary_expr(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitPrimary_expr(this);
-		}
 	}
 
 	public final Primary_exprContext primary_expr() throws RecognitionException {
@@ -2470,14 +2294,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_type; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterType(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitType(this);
-		}
 	}
 
 	public final TypeContext type() throws RecognitionException {
@@ -2522,14 +2338,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_literal; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterLiteral(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitLiteral(this);
-		}
 	}
 
 	public final LiteralContext literal() throws RecognitionException {
@@ -2626,14 +2434,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_ident; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterIdent(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitIdent(this);
-		}
 	}
 
 	public final IdentContext ident() throws RecognitionException {
@@ -2677,14 +2477,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_list_classes; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_classes(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_classes(this);
-		}
 	}
 
 	public final List_classesContext list_classes() throws RecognitionException {
@@ -2749,14 +2541,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_class_decl; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterClass_decl(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitClass_decl(this);
-		}
 	}
 
 	public final Class_declContext class_decl() throws RecognitionException {
@@ -2808,14 +2592,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_class_extension; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterClass_extension(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitClass_extension(this);
-		}
 	}
 
 	public final Class_extensionContext class_extension() throws RecognitionException {
@@ -2882,14 +2658,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_class_body; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterClass_body(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitClass_body(this);
-		}
 	}
 
 	public final Class_bodyContext class_body() throws RecognitionException {
@@ -2970,14 +2738,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_decl_field_set; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterDecl_field_set(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitDecl_field_set(this);
-		}
 	}
 
 	public final Decl_field_setContext decl_field_set() throws RecognitionException {
@@ -3018,14 +2778,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_visibility; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterVisibility(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitVisibility(this);
-		}
 	}
 
 	public final VisibilityContext visibility() throws RecognitionException {
@@ -3092,14 +2844,6 @@ public class DecaParser extends AbstractDecaParser {
 			this.v = v;
 		}
 		@Override public int getRuleIndex() { return RULE_list_decl_field; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_decl_field(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_decl_field(this);
-		}
 	}
 
 	public final List_decl_fieldContext list_decl_field(AbstractIdentifier t,Visibility v) throws RecognitionException {
@@ -3168,14 +2912,6 @@ public class DecaParser extends AbstractDecaParser {
 			this.v = v;
 		}
 		@Override public int getRuleIndex() { return RULE_decl_field; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterDecl_field(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitDecl_field(this);
-		}
 	}
 
 	public final Decl_fieldContext decl_field(AbstractIdentifier t,Visibility v) throws RecognitionException {
@@ -3259,14 +2995,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_decl_method; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterDecl_method(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitDecl_method(this);
-		}
 	}
 
 	public final Decl_methodContext decl_method() throws RecognitionException {
@@ -3368,14 +3096,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_list_params; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterList_params(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitList_params(this);
-		}
 	}
 
 	public final List_paramsContext list_params() throws RecognitionException {
@@ -3449,14 +3169,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_multi_line_string; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterMulti_line_string(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitMulti_line_string(this);
-		}
 	}
 
 	public final Multi_line_stringContext multi_line_string() throws RecognitionException {
@@ -3518,14 +3230,6 @@ public class DecaParser extends AbstractDecaParser {
 			super(parent, invokingState);
 		}
 		@Override public int getRuleIndex() { return RULE_param; }
-		@Override
-		public void enterRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).enterParam(this);
-		}
-		@Override
-		public void exitRule(ParseTreeListener listener) {
-			if ( listener instanceof DecaParserListener ) ((DecaParserListener)listener).exitParam(this);
-		}
 	}
 
 	public final ParamContext param() throws RecognitionException {

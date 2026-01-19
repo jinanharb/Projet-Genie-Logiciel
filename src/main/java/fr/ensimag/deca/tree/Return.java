@@ -38,7 +38,7 @@ public class Return extends AbstractInst{
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("Not yet supported");
+        rValue.prettyPrint(s, prefix,true);
     }
 
     @Override

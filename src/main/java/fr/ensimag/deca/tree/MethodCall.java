@@ -92,7 +92,9 @@ public class MethodCall extends AbstractExpr {
 
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("Not yet supported");
+        objet.prettyPrint(s, prefix, false);
+        methodName.prettyPrint(s, prefix, false);
+        arguments.prettyPrint(s, prefix, true);
     }
 
     @Override

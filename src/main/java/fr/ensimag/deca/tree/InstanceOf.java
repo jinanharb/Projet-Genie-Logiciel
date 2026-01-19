@@ -41,7 +41,8 @@ public class InstanceOf extends AbstractExpr {
 
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
-        throw new UnsupportedOperationException("not yet implemented"); 
+        typeInstance.prettyPrint(s, prefix, false);
+        exprInstance.prettyPrint(s, prefix, true); 
     }
 
     @Override
