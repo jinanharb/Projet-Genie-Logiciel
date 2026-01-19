@@ -7,9 +7,8 @@
 // Historique:
 //    cree le 15/01/2026
 
-{
+
    // Doit etre refuse.
    class A { 
      protected int x = 4
     }
-}

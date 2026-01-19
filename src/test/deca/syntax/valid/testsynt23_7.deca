@@ -7,7 +7,7 @@
 // Historique:
 //    cree le 16/01/2026
 
-{
+
    // Doit passer.
    class A {}
    class B {
@@ -15,8 +15,9 @@
     protected String y = "";
    }
    class C {}
+{
    A a ;
-   C c = "String" // Leve une erreur contextuelle mais pas d'erreur syntaxique
+   C c = "String"; // Leve une erreur contextuelle mais pas d'erreur syntaxique
    B b , c = new B(); // Double declaration de c mais pas d'erreur syntaxique
    ((a)) = new A();
 }

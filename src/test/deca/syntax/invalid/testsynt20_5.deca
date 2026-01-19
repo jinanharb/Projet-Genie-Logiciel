@@ -7,7 +7,6 @@
 // Historique:
 //    cree le 13/01/2026
 
-{
+
    // Ne doit pas passer.
    class classe vide { }
-}

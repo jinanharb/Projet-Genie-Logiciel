@@ -10,5 +10,6 @@
 
    // Doit passer.
    class A {  }
-
+{
    new A();
+}

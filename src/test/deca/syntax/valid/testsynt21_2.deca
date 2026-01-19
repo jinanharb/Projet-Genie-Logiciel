@@ -8,11 +8,9 @@
 // Historique:
 //    cree le 15/01/2026
 
-{
    // Doit passer.
    class A { 
     int x, y;
     protected float z = y;
     protected boolean a;
     }
-}

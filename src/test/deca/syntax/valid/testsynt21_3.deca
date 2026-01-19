@@ -7,11 +7,10 @@
 // Historique:
 //    cree le 15/01/2026
 
-{
+
    // Doit passer pour la syntaxe mais leve une erreur contextuelle
    class A { 
     int x, y;
     String a = "champ a";
     protected boolean a, b = !a;
     }
-}
