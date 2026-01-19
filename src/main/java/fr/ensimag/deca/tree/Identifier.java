@@ -173,6 +173,10 @@ public class Identifier extends AbstractIdentifier {
             ClassDefinition currentClass) throws ContextualError {
         Symbol nameVar = compiler.createSymbol(this.name.getName());
         ExpDefinition expDef = localEnv.get(nameVar);
+
+        if (expDef == null && currentClass!= null){
+            expDef = currentClass.getMembers().get(nameVar);
+        } 
         if (expDef == null){
             throw new ContextualError("La variable " + name + " n'est pas définie", this.getLocation());
         }
