@@ -1,0 +1,12 @@
+class A {
+    int a;
+}
+class B extends A {
+    int b;
+}
+{
+    B x;
+    x = new B();
+    x.a = 1;
+    x.b = "boonjour";
+}

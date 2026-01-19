@@ -1,0 +1,9 @@
+class A {
+    int a;
+}
+class B extends A {
+}
+{
+    A x;
+    x = new B;
+}
