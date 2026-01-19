@@ -44,7 +44,7 @@ public class New extends AbstractExpr{
         Label vtableLabel = new Label("vtable_" + className.getName().getName());
         RegisterController rc = compiler.getRegisterController();
         GPRegister temp = rc.getFreeRegister();
-        compiler.addInstruction(new LEA(vtableLabel, temp));
+        compiler.addInstruction(new LEA(new RegisterOffset(0, GPRegister.GB), temp));
         compiler.addInstruction(new STORE(temp, new RegisterOffset(0, register)));
         rc.releaseRegister();
         // TODO: Initialize fields to default values if not 0
