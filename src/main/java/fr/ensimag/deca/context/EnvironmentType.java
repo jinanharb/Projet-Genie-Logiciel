@@ -56,9 +56,7 @@ public class EnvironmentType {
         try {objectDef.getMembers().declare(compiler.createSymbol("equals"), equalsDef);
         } catch (EnvironmentExp.DoubleDefException doubleDef){
             throw new AssertionError("equals est deja defini dans Object", doubleDef);
-        }
-
-        
+        } 
         envTypes.put(objectSymb, objectDef);
 
 
