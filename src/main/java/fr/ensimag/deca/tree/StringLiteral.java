@@ -53,26 +53,15 @@ public class StringLiteral extends AbstractStringLiteral {
         // Add string to data section and get label
         String label = compiler.addDataString(getValue());
         
-        // Load address of string into R1
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(
-            fr.ensimag.arm.pseudocode.ARMRegister.getR(1), 
-            new fr.ensimag.arm.pseudocode.ARMLabelOperand(label)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(fr.ensimag.arm.pseudocode.ARMRegister.getR(1), new fr.ensimag.arm.pseudocode.ARMLabelOperand(label)));
         
-        // Get string length
-        int length = getValue().length() - 2; // Remove quotes from length
+        int length = getValue().length() - 2; 
         
         // write(1, string, length) syscall
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(
-            fr.ensimag.arm.pseudocode.ARMRegister.getR(0), 
-            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(1))); // stdout
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(
-            fr.ensimag.arm.pseudocode.ARMRegister.getR(2), 
-            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(length))); // length
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(
-            fr.ensimag.arm.pseudocode.ARMRegister.getR(7), 
-            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(4))); // sys_write
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SWI(
-            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.getR(0), new fr.ensimag.arm.pseudocode.ARMImmediateInteger(1))); 
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.getR(2),  new fr.ensimag.arm.pseudocode.ARMImmediateInteger(length))); 
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.getR(7), new fr.ensimag.arm.pseudocode.ARMImmediateInteger(4)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SWI(new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
     }
 
     @Override

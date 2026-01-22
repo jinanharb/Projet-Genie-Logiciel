@@ -1,0 +1,12 @@
+// Test: printing newline with escaped sequences
+// Expected: Should print numbers separated by newlines
+
+{
+    int x = 42;
+    
+    print("Line 1");
+    println();
+    
+    print("Line 2: ");
+    println(x);
+}

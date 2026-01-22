@@ -1,0 +1,16 @@
+// Description: Object reassignment - same variable points to different objects
+// Expected output: "Created 3 nodes"
+
+class Node {
+    protected int data;
+}
+
+{
+    Node n;
+    
+    n = new Node();
+    n = new Node();
+    n = new Node();
+    
+    println("Created 3 nodes");
+}

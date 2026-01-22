@@ -1,0 +1,12 @@
+// Test 2: Simple less than comparison with integers
+{
+    int a = 3;
+    int b = 7;
+    int result;
+    if (a < b) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 1 (true)
+}

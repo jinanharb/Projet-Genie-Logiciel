@@ -1,0 +1,20 @@
+// Description: Field inheritance - child inherits parent's fields
+// Expected output: Fields accessible from child
+
+class Shape {
+    int getX() {
+        return 10;
+    }
+}
+
+class Circle extends Shape {
+    int getRadius() {
+        return 5;
+    }
+}
+
+{
+    Circle c = new Circle();
+    println(c.getX());       // Inherited method accessing inherited field
+    println(c.getRadius());  // Own method
+}

@@ -1,6 +1,0 @@
-// Simple addition test - floats
-{
-    float x = 3.5;
-    float y = 2.5;
-    float z = x + y;
-}

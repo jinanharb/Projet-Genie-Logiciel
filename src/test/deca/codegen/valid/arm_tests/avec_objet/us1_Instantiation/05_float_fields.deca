@@ -1,0 +1,13 @@
+// Description: Class with float fields
+// Expected output: "FloatHolder created with 2 float fields"
+
+class FloatHolder {
+    protected float x;
+    protected float y;
+}
+
+{
+    FloatHolder f;
+    f = new FloatHolder();
+    println("FloatHolder created with 2 float fields");
+}

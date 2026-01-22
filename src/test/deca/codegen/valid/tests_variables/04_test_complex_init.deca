@@ -1,9 +1,0 @@
-// Complex initialization expressions
-{
-    int base = 5;
-    int a = base + 1;
-    int b = base + 2;
-    int c = base + 3;
-    int sum = a + b + c;
-    int d = sum - base;
-}

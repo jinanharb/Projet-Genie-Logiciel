@@ -1,7 +1,0 @@
-// Test: println with mixed types
-{
-    println("Result:");
-    println(100);
-    println(2.718);
-    println("Done");
-}

@@ -416,9 +416,17 @@ primary_expr returns[AbstractExpr tree]
             $tree= $ident.tree;
 
         }
+    | THIS {
+            $tree = new This();
+            setLocation($tree, $THIS);
+        }
     | m=ident OPARENT args=list_expr CPARENT {
             assert($args.tree != null);
             assert($m.tree != null);
+            This implicitThis = new This();
+            setLocation(implicitThis, $m.start);
+            $tree = new MethodCall(implicitThis, $m.tree, $args.tree);
+            setLocation($tree, $m.start);
         }
     | OPARENT expr CPARENT {
             assert($expr.tree != null);
@@ -438,6 +446,8 @@ primary_expr returns[AbstractExpr tree]
     | cast=OPARENT type CPARENT OPARENT expr CPARENT {
             assert($type.tree != null);
             assert($expr.tree != null);
+            $tree = new Cast($type.tree, $expr.tree);
+            setLocation($tree, $cast);
         }
     | literal {
             assert($literal.tree != null);
@@ -582,21 +592,27 @@ decl_field [AbstractIdentifier t, Visibility v] returns[DeclField tree]
 
 decl_method returns[AbstractDeclMethod tree]
     : type ident OPARENT params=list_params CPARENT block {
+        MethodBody methodBody = new MethodBody($block.decls, $block.insts);
+        setLocation(methodBody, $block.start);
         $tree = new DeclMethod(
             $type.tree,
             $ident.tree,
             $params.tree,
-            new MethodBody($block.decls, $block.insts)
+            methodBody
         );
         setLocation($tree, $type.start);
     }
     | type ident OPARENT params=list_params CPARENT
       ASM OPARENT code=multi_line_string CPARENT SEMI {
+        StringLiteral strLit = new StringLiteral($code.text);
+        setLocation(strLit, $code.token);
+        MethodAsmBody methodAsmBody = new MethodAsmBody(strLit);
+        setLocation(methodAsmBody, $code.token);
         $tree = new DeclMethod(
             $type.tree,
             $ident.tree,
             $params.tree,
-            new MethodAsmBody(new StringLiteral($code.text))
+            methodAsmBody
         );
         setLocation($tree, $type.start);
     }
@@ -617,14 +633,14 @@ list_params returns[ListDeclParam tree]
     ;
 
     
-multi_line_string returns[String text, Location location]
+multi_line_string returns[String text, Token token]
     : s=STRING {
             $text = $s.text;
-            $location = tokenLocation($s);
+            $token = $s;
         }
     | s=MULTI_LINE_STRING {
             $text = $s.text;
-            $location = tokenLocation($s);
+            $token = $s;
         }
     ;
 
@@ -633,6 +649,6 @@ param returns[DeclParam tree]
         assert($type.tree != null);
         assert($ident.tree != null);
         $tree = new DeclParam($type.tree, $ident.tree);
-
+        setLocation($tree, $type.start);
         }
     ;

@@ -1,0 +1,15 @@
+// Description: Class with mixed int and float fields
+// Expected: Exit code 0
+
+class MixedData {
+    protected int count;
+    protected float value;
+    protected int flag;
+    protected float ratio;
+}
+
+{
+    MixedData m;
+    m = new MixedData();
+    println("MixedData created with 4 fields (2 int, 2 float)");
+}

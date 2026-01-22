@@ -63,6 +63,14 @@ public class Main extends AbstractMain {
         compiler.addARMComment("Start of ARM Main code");
 
         compiler.addARMComment("Declarations of variables:");
+        
+        // Assign offsets to main's local variables (starting from offset 0)
+        int localVarOffset = 0;
+        for (AbstractDeclVar var : declVariables.getList()) 
+        {
+            compiler.setARMVariableOffset(var.getVarName().getExpDefinition(), localVarOffset);
+            localVarOffset += 4;
+        }
 
         declVariables.codeGenListDeclVarARM(compiler);
         compiler.addARMComment("Beginning of main instructions:");

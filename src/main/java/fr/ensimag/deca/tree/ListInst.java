@@ -42,8 +42,10 @@ public class ListInst extends TreeList<AbstractInst> {
 
     // added for ARM
 
-    public void codeGenListInstARM(DecacCompiler compiler) {
-        for (AbstractInst i : getList()) {
+    public void codeGenListInstARM(DecacCompiler compiler) 
+    {
+        for (AbstractInst i : getList()) 
+        {
             i.codeGenInstARM(compiler);
         }
     }

@@ -1,0 +1,18 @@
+// Description: Multiple objects of the same class
+// Expected output: "Created 3 Counter objects"
+
+class Counter {
+    protected int value;
+}
+
+{
+    Counter c1;
+    Counter c2;
+    Counter c3;
+    
+    c1 = new Counter();
+    c2 = new Counter();
+    c3 = new Counter();
+    
+    println("Created 3 Counter objects");
+}

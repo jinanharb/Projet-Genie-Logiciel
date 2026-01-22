@@ -1,0 +1,19 @@
+// Description: Method override - child overrides parent's method
+// Expected output: Child's version called
+
+class Animal {
+    void speak() {
+        println("Generic animal sound");
+    }
+}
+
+class Dog extends Animal {
+    void speak() {
+        println("Woof!");
+    }
+}
+
+{
+    Dog d = new Dog();
+    d.speak();
+}

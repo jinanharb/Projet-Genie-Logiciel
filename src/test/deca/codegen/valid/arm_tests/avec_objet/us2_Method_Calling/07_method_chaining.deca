@@ -1,0 +1,19 @@
+// US2 Test 07: Method calling another method
+// Expected output: "result = 12"
+
+class Math {
+    int square(int x) {
+        return x * x;
+    }
+    
+    int sumOfSquares(int a, int b) {
+        return this.square(a) + this.square(b);
+    }
+}
+
+{
+    Math m;
+    m = new Math();
+    print("result = ");
+    println(m.sumOfSquares(2, 2));
+}

@@ -1,0 +1,12 @@
+// Memory layout test - alternating storage
+{
+    float f1 = 1.1;
+    int i1 = 10;
+    float f2 = 2.2;
+    int i2 = 20;
+    float f3 = 3.3;
+    int i3 = 30;
+    int sum_i = i1 + i2 + i3;
+    float sum_f = f1 + f2 + f3;
+    println("sum_i=", sum_i, " sum_f=", sum_f);
+}

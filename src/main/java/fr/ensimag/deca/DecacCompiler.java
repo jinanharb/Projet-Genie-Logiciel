@@ -28,6 +28,7 @@ import fr.ensimag.deca.codegen.ARMFloatRegisterController;
 import java.util.HashMap;
 import java.util.Map;
 import fr.ensimag.deca.context.VariableDefinition;
+import fr.ensimag.deca.context.ExpDefinition;
 
 /**
  * Decac compiler instance.
@@ -69,13 +70,12 @@ public class DecacCompiler {
     private final RegisterController registerController ;
     // added for ARM
     private final ARMRegisterController armRegisterController;
-
     private final ARMFloatRegisterController armFloatRegisterController = new ARMFloatRegisterController(31);
     
-    // Track if division is used 
+    // Track if division, modulo is used and if there is overflow
     private boolean usesDivision = false;
     private boolean usesModulo = false;
-    private boolean usesArithmetic = false; // Track if arithmetic operations that can overflow are used
+    private boolean usesArithmetic = false; 
 
     // Track data section strings for ARM 
     private StringBuilder dataSection = new StringBuilder();
@@ -279,12 +279,14 @@ public class DecacCompiler {
     }
 
     //Add ARM instruction at the BEGINNING of the program 
-    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction) {
+    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction) 
+    {
         armProgram.addFirst(instruction);
     }
 
     //Add ARM instruction at the BEGINNING with comment
-    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction, String comment) {
+    public void prependARMInstruction(fr.ensimag.arm.pseudocode.Instruction instruction, String comment) 
+    {
         armProgram.addFirst(instruction, comment);
     }
 
@@ -326,8 +328,9 @@ public class DecacCompiler {
 
 
     private int globalVarRank = 0; // Le compteur k
-    // added for ARM - map to store ARM stack offsets for variables
-    private Map<VariableDefinition, Integer> armVariableOffsets = new HashMap<>();
+    // added for ARM - map to store ARM stack offsets for variables and parameters
+    private Map<ExpDefinition, Integer> armVariableOffsets = new HashMap<>();
+    private Integer armThisOffset = null;  // Offset where 'this' is stored in current method
 
 /**
  pour le codegen afin de placer les variables globales en memoire
@@ -343,17 +346,25 @@ public class DecacCompiler {
     }
 
     // added for ARM: store and retrieve ARM stack offsets
-    public void setARMVariableOffset(VariableDefinition varDef, int offset) 
+    public void setARMVariableOffset(ExpDefinition expDef, int offset) 
     {
-        armVariableOffsets.put(varDef, offset);
+        armVariableOffsets.put(expDef, offset);
     }
 
-    public int getARMVariableOffset(VariableDefinition varDef) {
-        Integer offset = armVariableOffsets.get(varDef);
+    public int getARMVariableOffset(ExpDefinition expDef) {
+        Integer offset = armVariableOffsets.get(expDef);
         if (offset == null) {
-            throw new DecacInternalError("ARM offset not found for variable");
+            throw new DecacInternalError("ARM offset not found for " + expDef.getNature());
         }
         return offset;
+    }
+
+    public void setARMThisOffset(Integer offset) {
+        armThisOffset = offset;
+    }
+
+    public Integer getARMThisOffset() {
+        return armThisOffset;
     }
 
 
@@ -371,7 +382,9 @@ public class DecacCompiler {
            if(!sourceFile.endsWith(".deca")){
             throw new DecacFatalError("Source File name must end with .deca");
            }
-            destFile = sourceFile.substring(0, sourceFile.length() - 5) + ".ass";
+            // Use .s extension for ARM, .ass for IMA
+            String extension = getCompilerOptions().getArmTarget() ? ".s" : ".ass";
+            destFile = sourceFile.substring(0, sourceFile.length() - 5) + extension;
         } catch(DecacFatalError e){
             System.err.println(e.getMessage());
             return true;

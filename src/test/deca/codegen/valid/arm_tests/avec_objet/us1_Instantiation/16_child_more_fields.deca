@@ -1,0 +1,23 @@
+// Description: Two classes with different field counts
+// Expected: Exit code 0
+
+class Small {
+    protected int x;
+}
+
+class Large {
+    protected int a;
+    protected int b;
+    protected int c;
+    protected int d;
+    protected int e;
+}
+
+{
+    Small s;
+    Large big;
+    
+    s = new Small();
+    big = new Large();
+    println("Created Small (1 field) and Large (5 fields)");
+}

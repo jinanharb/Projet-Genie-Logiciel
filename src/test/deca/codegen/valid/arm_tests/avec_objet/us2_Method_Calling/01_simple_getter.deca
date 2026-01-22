@@ -1,0 +1,17 @@
+// US2 Test 01: Simple getter method returning int
+// Expected output: "x = 42"
+
+class Point {
+    int x;
+    
+    int getX() {
+        return 42;
+    }
+}
+
+{
+    Point p;
+    p = new Point();
+    print("x = ");
+    println(p.getX());
+}

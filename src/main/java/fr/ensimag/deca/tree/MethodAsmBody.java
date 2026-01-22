@@ -33,6 +33,13 @@ public class MethodAsmBody extends AbstractMethodBody{
         compiler.add(new InlinePortion(asm_body));
     }
 
+    // added for ARM
+    @Override
+    protected void codeGenMethodBodyARM(DecacCompiler compiler) 
+    {
+        compiler.addARMComment("Inline assembly method body (not yet supported)");
+    }
+
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
         stringLiteral.prettyPrint(s, prefix, true);
@@ -40,7 +47,7 @@ public class MethodAsmBody extends AbstractMethodBody{
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        stringLiteral.iter(f);
     }
 
     @Override

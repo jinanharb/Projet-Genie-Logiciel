@@ -19,6 +19,8 @@ import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.LEA;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.STORE;
+// added for ARM
+
 
 /**
  * Declaration of a class (<code>class name extends superClass {members}<code>).
@@ -67,7 +69,8 @@ public class DeclClass extends AbstractDeclClass {
             superDef = objectDef;
             this.superClass = new Identifier(objectType.getName());
         } else {
-            TypeDefinition superDefType = compiler.environmentType.defOfType(this.superClass.getName());
+            Symbol superSymbol = compiler.createSymbol(this.superClass.getName().getName());
+            TypeDefinition superDefType = compiler.environmentType.defOfType(superSymbol);
             if (superDefType == null){
                 throw new ContextualError("La superclasse " + this.superClass.getName() + " n'est pas definie",
                     this.superClass.getLocation());
@@ -94,6 +97,12 @@ public class DeclClass extends AbstractDeclClass {
             throws ContextualError {
         ClassDefinition currentClass = className.getClassDefinition();
         ClassDefinition superClss = currentClass.getSuperClass();
+
+        // Initialize numberOfMethods = parent's count before declaring our own methods
+        if (superClss != null && !superClss.getType().getName().getName().equals("Object")) 
+        {
+            currentClass.setNumberOfMethods(superClss.getNumberOfMethods());
+        }
 
         this.fields.verifyListDeclField2(compiler, superClss, currentClass);
         this.methods.verifyListDeclMethod2(compiler, superClss, currentClass);
@@ -143,11 +152,119 @@ public class DeclClass extends AbstractDeclClass {
             }
         }
         compiler.setOffsetVtable(k + 1 + nbrmethods);
+    }
 
+    //added for ARM
+    protected void codeGenVtableARM(DecacCompiler compiler)
+    {
+        ClassDefinition classDef = className.getClassDefinition();
+        String vtableLabel = "vtable_" + className.getName().getName();
+        ClassDefinition superClass = classDef.getSuperClass();
+        int numberOfMethods = classDef.getNumberOfMethods();
 
-        
+        // creating the vtable label in the data section of ARM assembly
+        compiler.addARMLine(vtableLabel + ":");
 
+        if(superClass.getType().getName().getName().equals("Object")) 
+        {
+            // object class has no parent
+            compiler.addARMLine("    .word 0"); 
+        }
+        else
+        {
+            // point to parent's vtable
+            String parentVtable = "vtable_" + superClass.getType().getName().getName();
+            compiler.addARMLine("    .word " + parentVtable);
+        }
 
+        // Fill in method addresses (including inherited methods)
+        if (numberOfMethods > 0) 
+        {
+            fr.ensimag.arm.pseudocode.Label[] methodLabels = new fr.ensimag.arm.pseudocode.Label[numberOfMethods];
+
+            HashMap<Symbol, ExpDefinition> allMembers = classDef.getMembers().AllMembers();
+            
+            for (java.util.Map.Entry<Symbol, ExpDefinition> entry : allMembers.entrySet()) 
+            {
+                ExpDefinition exp = entry.getValue();
+                if (exp.isMethod()) 
+                {
+                    MethodDefinition methodDef = (MethodDefinition) exp;
+                    int index = methodDef.getIndex();
+                    Symbol methodSymbol = entry.getKey();
+                    
+                    if (index < 0) 
+                    {
+                        continue;
+                    }
+                    
+                    ClassDefinition definingClass = null;
+                
+                    ClassDefinition parentClass = classDef.getSuperClass();
+                    boolean declaredInCurrentClass = true;
+                    
+                    if (parentClass != null) 
+                    {
+                        ExpDefinition parentMethodDef = parentClass.getMembers().get(methodSymbol);
+                        if (parentMethodDef != null && parentMethodDef == methodDef) 
+                        {
+                            declaredInCurrentClass = false;
+                        }
+                    }
+                    
+                    if (declaredInCurrentClass) 
+                    {
+                        definingClass = classDef;
+                    } else 
+                    {
+                        ClassDefinition searchClass = parentClass;
+                        while (searchClass != null && !searchClass.getType().getName().getName().equals("Object")) {
+                            ClassDefinition searchParent = searchClass.getSuperClass();
+                            ExpDefinition searchParentMethod = null;
+                            if (searchParent != null) 
+                            {
+                                searchParentMethod = searchParent.getMembers().get(methodSymbol);
+                            }
+                            
+                            ExpDefinition searchMethod = searchClass.getMembers().get(methodSymbol);
+                            if (searchMethod != null && (searchParentMethod == null || searchParentMethod != searchMethod)) {
+                                definingClass = searchClass;
+                                break;
+                            }
+                            searchClass = searchParent;
+                        }
+                    }
+                    
+                    if (definingClass == null) 
+                    {
+                        continue;  // Shouldn't happen
+                    }
+                    
+                    if (definingClass.getType().getName().getName().equals("Object")) {
+                        continue;
+                    }
+                    
+                    if (index >= 0 && index < numberOfMethods) 
+                    {
+                        String labelName = "code." + definingClass.getType().getName().getName() + "." + methodSymbol.getName();
+                        methodLabels[index] = new fr.ensimag.arm.pseudocode.Label(labelName);
+                    }
+                }
+            }
+
+            // Output vtable entries
+            for (int i = 0; i < numberOfMethods; i++) 
+            {
+                if (methodLabels[i] != null) 
+                {
+                    compiler.addARMLine("    .word " + methodLabels[i].toString());
+                }
+                else
+                {
+                    compiler.addARMLine("    .word 0  @ ERROR: missing method at index " + i); 
+                }
+            }
+        }
     }
 
     @Override
@@ -159,7 +276,6 @@ public class DeclClass extends AbstractDeclClass {
         // TODO: add method pointers
     }
 
-
     @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
         className.prettyPrint(s,prefix, false);
@@ -169,7 +285,12 @@ public class DeclClass extends AbstractDeclClass {
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        className.iter(f);
+        if (superClass != null) {
+            superClass.iter(f);
+        }
+        fields.iter(f);
+        methods.iter(f);
     }
 
 }

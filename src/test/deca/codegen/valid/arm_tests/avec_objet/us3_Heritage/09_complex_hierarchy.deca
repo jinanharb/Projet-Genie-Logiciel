@@ -1,0 +1,45 @@
+// Description: Complex hierarchy with multiple branches
+// Expected output: Each class has correct methods
+
+class Root {
+    int rootMethod() {
+        return 1000;
+    }
+}
+
+class BranchA extends Root {
+    int branchAMethod() {
+        return 100;
+    }
+}
+
+class BranchB extends Root {
+    int branchBMethod() {
+        return 200;
+    }
+}
+
+class LeafA extends BranchA {
+    int leafAMethod() {
+        return 10;
+    }
+}
+
+class LeafB extends BranchB {
+    int leafBMethod() {
+        return 20;
+    }
+}
+
+{
+    LeafA a = new LeafA();
+    LeafB b = new LeafB();
+    
+    println(a.rootMethod());
+    println(a.branchAMethod());
+    println(a.leafAMethod());
+    
+    println(b.rootMethod());
+    println(b.branchBMethod());
+    println(b.leafBMethod());
+}

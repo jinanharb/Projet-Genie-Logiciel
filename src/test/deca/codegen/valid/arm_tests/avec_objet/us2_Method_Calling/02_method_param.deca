@@ -1,0 +1,15 @@
+// US2 Test 02: Method with one parameter
+// Expected output: "sum = 15"
+
+class Calc {
+    int add(int b) {
+        return 10 + b;
+    }
+}
+
+{
+    Calc c;
+    c = new Calc();
+    print("sum = ");
+    println(c.add(5));
+}

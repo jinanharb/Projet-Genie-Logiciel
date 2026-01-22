@@ -1,0 +1,6 @@
+// Test: println with integer literals
+{
+    println(42);
+    println(0);
+    println(100);
+}

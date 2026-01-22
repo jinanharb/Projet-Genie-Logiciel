@@ -22,7 +22,6 @@ public class Print extends AbstractPrint {
         {
             a.codeGenPrintARM(compiler);
         }
-        // No newline for print()
     }
 
     @Override

@@ -1,0 +1,20 @@
+// US2 Test 08: Multiple fields accessed via this
+// Expected output: "area = 20"
+
+class Rectangle {
+    int width;
+    int height;
+    
+    int area() {
+        return this.width * this.height;
+    }
+}
+
+{
+    Rectangle r;
+    r = new Rectangle();
+    r.width = 4;
+    r.height = 5;
+    print("area = ");
+    println(r.area());
+}

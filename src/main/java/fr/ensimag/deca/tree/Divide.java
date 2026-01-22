@@ -116,25 +116,19 @@ public class Divide extends AbstractOpArith {
             ARMFloatRegister floatReg = (ARMFloatRegister) register;
             ARMFloatRegisterController floatController = compiler.getARMFloatRegisterController();
 
-            // Mark target register as in-use so nested expressions don't modify it
             floatController.markAsUsed(floatReg);
 
-            // mettre la valeur d'operande gauche dans register
             getLeftOperand().codeGenExprARM(compiler, floatReg);
 
-            // on cherche un registre libre
             ARMFloatRegister freeReg = floatController.getFreeRegister();
 
-            // cas registre libre trouve
             if (freeReg!= null)
             {
                 getRightOperand().codeGenExprARM(compiler, freeReg);
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VDIV(floatReg, floatReg, freeReg));
-                // on n a pas encore besoin du registre, on le libere
                 floatController.releaseRegister(freeReg);
             }
 
-            // cas pas de registre libre
             else
             {
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(ARMRegister.getR(13), ARMRegister.getR(13), new ARMImmediateInteger(4)));
@@ -157,28 +151,21 @@ public class Divide extends AbstractOpArith {
             ARMRegister intReg = (ARMRegister) register;
             ARMRegisterController registerController = compiler.getARMRegisterController();
 
-            // mettre la valeur d'operande gauche dans register
             getLeftOperand().codeGenExprARM(compiler, intReg);
 
             // Mark that this program uses division (for error handling)
             compiler.setUsesDivision(true);
 
-            // on cherche un registre libre
             ARMRegister freeReg = registerController.getFreeRegister();
 
-            // cas registre libre trouve
             if (freeReg!= null)
             {
                 getRightOperand().codeGenExprARM(compiler, freeReg);
-                // Check for division by zero
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(freeReg, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(new fr.ensimag.arm.pseudocode.Label("div_by_zero")));
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SDIV(intReg, intReg, freeReg));
-                // on n a pas encore besoin du registre, on le libere
                 registerController.releaseRegister();
             }
-
-            // cas pas de registre libre
             else
             {
                 // je suis la methode du poly

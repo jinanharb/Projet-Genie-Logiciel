@@ -240,8 +240,7 @@ public class Identifier extends AbstractIdentifier {
     @Override
     protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
     {
-        // Get variable's stack offset from compiler's map
-        int offset = compiler.getARMVariableOffset(this.getVariableDefinition());
+        int offset = compiler.getARMVariableOffset(this.getExpDefinition());
 
         // cas float
         if (register instanceof ARMFloatRegister)

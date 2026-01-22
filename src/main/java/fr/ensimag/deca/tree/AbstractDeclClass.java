@@ -50,4 +50,7 @@ public abstract class AbstractDeclClass extends Tree {
 
 }
 
+    protected void codeGenVtableARM(DecacCompiler compiler){
+    }
+
 }

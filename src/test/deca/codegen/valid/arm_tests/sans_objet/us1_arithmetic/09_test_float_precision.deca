@@ -1,0 +1,11 @@
+// Challenging float precision values
+{
+    float a = 0.1;
+    float b = 0.2;
+    float c = 0.3;
+    float d = a + b - c;
+    float e = 1.999999;
+    float f = 0.000001;
+    float g = e + f;
+    println("0.1+0.2-0.3=", d, " 1.999999+0.000001=", g);
+}

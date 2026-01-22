@@ -1,0 +1,15 @@
+// Intensive int/float mixing
+{
+    int i1 = 5;
+    float f1 = 2.5;
+    int i2 = 3;
+    float f2 = 1.5;
+    int i3 = 7;
+    float f3 = 3.5;
+    int sum_i = i1 + i2 + i3;
+    float sum_f = f1 + f2 + f3;
+    int prod_i = i1 * i2 * i3;
+    float prod_f = f1 * f2 * f3;
+    println("int_sum=", sum_i, " float_sum=", sum_f);
+    println("int_prod=", prod_i, " float_prod=", prod_f);
+}

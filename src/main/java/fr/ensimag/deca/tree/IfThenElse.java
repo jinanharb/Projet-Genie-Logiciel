@@ -88,13 +88,10 @@ public class IfThenElse extends AbstractInst {
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(ARMRegister.R0, new ARMImmediateInteger(0)));
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(elseLabel));
 
-        // branche then
         thenBranch.codeGenListInstARM(compiler);
 
-        // apres then on jump a la fin
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(endLabel));
         
-        // branche else
         compiler.addARMLabel(elseLabel);
         elseBranch.codeGenListInstARM(compiler);
 

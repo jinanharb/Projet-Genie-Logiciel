@@ -1,0 +1,21 @@
+// US2 Test 09: Method with conditional logic
+// Expected output: "max = 42"
+
+class Comparator {
+    int max(int a, int b) {
+        int result;
+        if (a > b) {
+            result = a;
+        } else {
+            result = b;
+        }
+        return result;
+    }
+}
+
+{
+    Comparator comp;
+    comp = new Comparator();
+    print("max = ");
+    println(comp.max(42, 17));
+}

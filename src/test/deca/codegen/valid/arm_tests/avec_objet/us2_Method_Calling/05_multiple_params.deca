@@ -1,0 +1,15 @@
+// US2 Test 05: Method with multiple parameters
+// Expected output: "result = 17"
+
+class Calculator {
+    int add3(int a, int b, int c) {
+        return a + b + c;
+    }
+}
+
+{
+    Calculator calc;
+    calc = new Calculator();
+    print("result = ");
+    println(calc.add3(5, 7, 5));
+}

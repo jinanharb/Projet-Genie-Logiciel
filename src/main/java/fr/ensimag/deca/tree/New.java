@@ -17,6 +17,12 @@ import fr.ensimag.ima.pseudocode.instructions.LEA;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.instructions.NEW;
 import fr.ensimag.ima.pseudocode.instructions.STORE;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMLabelOperand;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
 
 public class New extends AbstractExpr{
     private final AbstractIdentifier className;
@@ -53,6 +59,47 @@ public class New extends AbstractExpr{
             compiler.addInstruction(new STORE(temp, new RegisterOffset(i, register)));
         }
         rc.releaseRegister();
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    {
+        ClassDefinition classDef = ((ClassType) this.getType()).getDefinition();
+
+        int size = classDef.getNumberOfFields() + 1; // +1 for vtable
+        int sizeInBytes = size * 4; 
+
+        // Allocate memory using BL malloc which takes size in R0 and returns pointer in R0
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.R0, new ARMImmediateInteger(sizeInBytes)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(new fr.ensimag.arm.pseudocode.Label("malloc")));
+
+        if (!register.equals(ARMRegister.R0)) 
+        {
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(register, ARMRegister.R0));
+        }
+        
+        ARMRegister temp = compiler.getARMRegisterController().getFreeRegister();
+
+        String vtableLabel = "vtable_" + className.getName().getName(); 
+        
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(temp, new ARMLabelOperand(vtableLabel)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR(temp, new ARMRegisterOffset(0, (ARMRegister) register)));
+
+        // Zero initialize all fields
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(temp, new ARMImmediateInteger(0)));
+        for (int i = 1; i < size; i++) 
+        {
+            int offsetInBytes = i * 4;
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR(temp, new ARMRegisterOffset(offsetInBytes, (ARMRegister) register)));
+        }
+
+        compiler.getARMRegisterController().releaseRegister();
+    }
+
+    @Override
+    protected void codeGenPrintARM(DecacCompiler compiler) {
+        throw new UnsupportedOperationException("Cannot print a new expression");
     }
     
     @Override

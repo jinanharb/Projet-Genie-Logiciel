@@ -1,0 +1,12 @@
+// Test 14: If with NOT operator
+{
+    int x = 3;
+    int y = 8;
+    int result;
+    if (!(x > y)) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 1 (NOT false = true)
+}

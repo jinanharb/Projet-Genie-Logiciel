@@ -73,23 +73,18 @@ public class While extends AbstractInst {
         fr.ensimag.arm.pseudocode.Label startLabel = new fr.ensimag.arm.pseudocode.Label("while_start_" + id);
         fr.ensimag.arm.pseudocode.Label endLabel = new fr.ensimag.arm.pseudocode.Label("while_end_" + id);
 
-        // début de la boucle
         compiler.addARMLabel(startLabel);
 
-        // evalue la condition dans R0
         condition.codeGenExprARM(compiler, ARMRegister.R0);
 
         // if condition == 0 jump a la fin
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(ARMRegister.R0, new ARMImmediateInteger(0)));
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(endLabel));
 
-        // corps de la boucle
         body.codeGenListInstARM(compiler);
 
-        // jump au debut
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(startLabel));
 
-        // label de fin
         compiler.addARMLabel(endLabel);
     }
 

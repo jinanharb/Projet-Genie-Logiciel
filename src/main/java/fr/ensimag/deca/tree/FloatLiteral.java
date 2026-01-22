@@ -88,8 +88,7 @@ public class FloatLiteral extends AbstractExpr {
         
         // Convert float to IEEE-754 32-bit representation
         int bits = Float.floatToRawIntBits(this.getValue());
-        
-        // Load IEEE-754 bits into a temporary ARM register (R2)
+
         ARMRegister tempReg = ARMRegister.getR(2);
         compiler.addARMInstruction(new LDR(tempReg, new ARMImmediateInteger(bits, true)));
         

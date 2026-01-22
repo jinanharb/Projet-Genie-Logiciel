@@ -1,0 +1,38 @@
+// Description: Inherited boolean methods
+// Expected output: Boolean return values work
+
+class Validator {
+    boolean isPositive(int x) {
+        return x > 0;
+    }
+}
+
+class ExtendedValidator extends Validator {
+    boolean isNegative(int x) {
+        return x < 0;
+    }
+}
+
+{
+    ExtendedValidator v = new ExtendedValidator();
+    if (v.isPositive(5)) {
+        println(1);
+    } else {
+        println(0);
+    }
+    if (v.isPositive(-3)) {
+        println(1);
+    } else {
+        println(0);
+    }
+    if (v.isNegative(-4)) {
+        println(1);
+    } else {
+        println(0);
+    }
+    if (v.isNegative(7)) {
+        println(1);
+    } else {
+        println(0);
+    }
+}

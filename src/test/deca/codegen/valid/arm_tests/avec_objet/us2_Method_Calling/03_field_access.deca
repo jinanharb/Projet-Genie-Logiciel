@@ -1,0 +1,15 @@
+class Box {
+    int value;
+    
+    int getValue() {
+        return this.value;
+    }
+}
+
+{
+    Box b;
+    b = new Box();
+    b.value = 100;
+    print("value = ");
+    println(b.getValue());
+}

@@ -1,0 +1,24 @@
+// US2 Test 06: Method modifying field via this
+// Expected output: "count = 5"
+
+class Counter {
+    int count;
+    
+    int increment() {
+        this.count = this.count + 1;
+        return this.count;
+    }
+}
+
+{
+    Counter c;
+    c = new Counter();
+    c.count = 0;
+    c.increment();
+    c.increment();
+    c.increment();
+    c.increment();
+    c.increment();
+    print("count = ");
+    println(c.count);
+}

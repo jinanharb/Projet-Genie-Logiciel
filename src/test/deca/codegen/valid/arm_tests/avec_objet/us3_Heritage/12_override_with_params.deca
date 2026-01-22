@@ -1,0 +1,22 @@
+// Description: Override method with parameters
+// Expected output: Overridden version uses parameters correctly
+
+class Formatter {
+    void format(int value) {
+        println(value);
+    }
+}
+
+class FancyFormatter extends Formatter {
+    void format(int value) {
+        println(value * 100);
+    }
+}
+
+{
+    Formatter f = new Formatter();
+    FancyFormatter ff = new FancyFormatter();
+    
+    f.format(5);
+    ff.format(5);
+}

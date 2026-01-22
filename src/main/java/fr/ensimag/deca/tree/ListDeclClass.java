@@ -37,10 +37,47 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
      */
     void verifyListClass(DecacCompiler compiler) throws ContextualError {
         LOG.debug("verify listClass: start");
-        Iterator<AbstractDeclClass> clss = this.iterator();
-        while (clss.hasNext()){
-            clss.next().verifyClass(compiler);
+        
+        java.util.List<AbstractDeclClass> pending = new java.util.ArrayList<>();
+        for (AbstractDeclClass declClass : this.getList()) 
+        {
+            pending.add(declClass);
         }
+        
+        int previousSize = pending.size() + 1;
+        while (!pending.isEmpty() && pending.size() < previousSize) 
+        {
+            previousSize = pending.size();
+            java.util.List<AbstractDeclClass> stillPending = new java.util.ArrayList<>();
+            
+            for (AbstractDeclClass declClass : pending) 
+            {
+                try 
+                {
+                    declClass.verifyClass(compiler);
+                    
+                } 
+                catch (ContextualError e) 
+                {  
+                    String msg = e.getMessage().toLowerCase();
+                    if (msg.contains("superclasse") && (msg.contains("n'est pas") || msg.contains("est pas")) && msg.contains("definie")) 
+                    {
+                        stillPending.add(declClass);
+                    } 
+                    else 
+                    {
+                        throw e;
+                    }
+                }
+            }
+            pending = stillPending;
+        }
+        
+        if (!pending.isEmpty()) 
+        {
+            pending.get(0).verifyClass(compiler);  
+        }
+        
         // LOG.debug("verify listClass: end");
     }
 
@@ -81,6 +118,22 @@ public class ListDeclClass extends TreeList<AbstractDeclClass> {
             c.codeGenVtable(compiler);
         }
     }
+
+    //added for ARM
+    protected void codeGenVtableARM(DecacCompiler compiler)
+    {
+        // emit Object vtable (the root of the inheritance hierarchy) 
+        compiler.addARMLine("vtable_Object:");
+        compiler.addARMLine("    .word 0");
+        compiler.addARMLine("    .word code.Object.equals");  
+
+        // emit vtables for other classes
+        for(AbstractDeclClass c : getList())
+        {
+            c.codeGenVtableARM(compiler);
+        }
+    }
+
     /**
      * Genere le code pour la liste des déclarations de classes.
      */

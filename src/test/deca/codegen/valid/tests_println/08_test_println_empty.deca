@@ -1,5 +1,0 @@
-// Test: println with empty string
-{
-    println("");
-    println("After empty");
-}

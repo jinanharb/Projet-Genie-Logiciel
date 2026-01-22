@@ -1,0 +1,14 @@
+// Description: Class with all basic types
+// Expected: Exit code 0
+
+class AllTypes {
+    protected int intVal;
+    protected float floatVal;
+    protected boolean boolVal;
+}
+
+{
+    AllTypes all;
+    all = new AllTypes();
+    println("AllTypes created (int, float, boolean)");
+}

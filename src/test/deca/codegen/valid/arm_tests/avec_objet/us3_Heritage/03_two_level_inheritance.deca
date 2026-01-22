@@ -1,0 +1,27 @@
+// Description: Two-level inheritance - grandchild inherits from both
+// Expected output: Methods from all levels accessible
+
+class A {
+    int m1() {
+        return 1;
+    }
+}
+
+class B extends A {
+    int m2() {
+        return 2;
+    }
+}
+
+class C extends B {
+    int m3() {
+        return 3;
+    }
+}
+
+{
+    C obj = new C();
+    println(obj.m1());  // From A
+    println(obj.m2());  // From B
+    println(obj.m3());  // From C
+}

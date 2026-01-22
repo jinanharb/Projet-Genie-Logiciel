@@ -1,0 +1,21 @@
+// Description: Edge case - class with many fields (tests memory allocation)
+// Expected output: "BigObject created with 10 fields"
+
+class BigObject {
+    protected int f1;
+    protected int f2;
+    protected int f3;
+    protected int f4;
+    protected int f5;
+    protected int f6;
+    protected int f7;
+    protected int f8;
+    protected int f9;
+    protected int f10;
+}
+
+{
+    BigObject big;
+    big = new BigObject();
+    println("BigObject created with 10 fields");
+}

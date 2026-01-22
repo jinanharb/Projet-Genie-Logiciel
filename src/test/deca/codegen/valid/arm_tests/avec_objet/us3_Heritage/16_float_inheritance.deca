@@ -1,0 +1,22 @@
+// Description: Float methods with inheritance
+// Expected output: Float calculations work correctly
+
+class FloatMath {
+    float multiply(float a, float b) {
+        return a * b;
+    }
+}
+
+class AdvancedFloatMath extends FloatMath {
+    float square(float x) {
+        float result;
+        result = this.multiply(x, x);
+        return result;
+    }
+}
+
+{
+    AdvancedFloatMath fm = new AdvancedFloatMath();
+    println(fm.multiply(2.5, 4.0));
+    println(fm.square(3.0));
+}

@@ -10,6 +10,10 @@ import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
 
 /**
  *
@@ -46,11 +50,10 @@ public class BooleanLiteral extends AbstractExpr {
     }
 
     @Override
-    public void codeGenExprARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) {
+    public void codeGenExprARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) 
+    {
         int intvalue = this.getValue() ? 1 : 0;
-        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(
-            (fr.ensimag.arm.pseudocode.ARMRegister) register, 
-            new fr.ensimag.arm.pseudocode.ARMImmediateInteger(intvalue)));
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV((ARMRegister) register, new ARMImmediateInteger(intvalue)));
     }
 
     @Override

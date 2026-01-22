@@ -1,0 +1,20 @@
+// Description: Two simple classes - no inheritance
+// Expected: Exit code 0
+
+class ClassA {
+    protected int x;
+    protected int y;
+}
+
+class ClassB {
+    protected int z;
+}
+
+{
+    ClassA a;
+    ClassB b;
+    
+    a = new ClassA();
+    b = new ClassB();
+    println("Created ClassA and ClassB");
+}

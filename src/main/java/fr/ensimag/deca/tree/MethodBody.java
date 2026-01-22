@@ -31,6 +31,10 @@ public class MethodBody extends AbstractMethodBody {
         return this.declVariables.size();
     }
 
+    public ListDeclVar getVarList(){
+        return this.declVariables;
+    }
+
     @Override    
     protected void verifyMethodBody3(DecacCompiler compiler,
         EnvironmentExp envParams, ClassDefinition currentClass, Type returnType
@@ -56,6 +60,17 @@ public class MethodBody extends AbstractMethodBody {
         insts.codeGenListInst(compiler);
     }
 
+    // added for ARM
+    @Override
+    protected void codeGenMethodBodyARM(DecacCompiler compiler) 
+    {
+        // Generate variable declarations
+        declVariables.codeGenListDeclVarARM(compiler);
+        
+        // Generate instructions
+        insts.codeGenListInstARM(compiler);
+    }
+
      @Override
     protected void prettyPrintChildren(PrintStream s, String prefix) {
         declVariables.prettyPrint(s, prefix, false);
@@ -64,7 +79,8 @@ public class MethodBody extends AbstractMethodBody {
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        declVariables.iter(f);
+        insts.iter(f);
     }
 
     @Override

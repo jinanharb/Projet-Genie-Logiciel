@@ -1,0 +1,11 @@
+// Operations with zero
+{
+    int a = 5;
+    int zero = 0;
+    int b = a + zero;
+    int c = a - zero;
+    int d = a * zero;
+    int e = zero + a;
+    int f = zero * a;
+    println("5+0=", b, " 5-0=", c, " 5*0=", d, " 0+5=", e, " 0*5=", f);
+}

@@ -65,31 +65,23 @@ public class Plus extends AbstractOpArith {
             ARMFloatRegister floatReg = (ARMFloatRegister) register;
             ARMFloatRegisterController floatController = compiler.getARMFloatRegisterController();
 
-            // Mark target register as in-use so nested expressions don't modify it
             floatController.markAsUsed(floatReg);
 
-            // mettre la valeur d'operande gauche dans register
             getLeftOperand().codeGenExprARM(compiler, floatReg);
 
-            // on cherche un registre libre
             ARMFloatRegister freeReg = floatController.getFreeRegister();
 
-            // cas registre libre trouve
             if (freeReg!= null)
             {
                 getRightOperand().codeGenExprARM(compiler, freeReg);
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VADD(floatReg, floatReg, freeReg));
-                // on n a pas encore besoin du registre, on le libere
                 floatController.releaseRegister(freeReg);
             }
-
-            // cas pas de registre libre
             else
             {
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(ARMRegister.getR(13), ARMRegister.getR(13), new ARMImmediateInteger(4)));
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VSTR(floatReg, new fr.ensimag.arm.pseudocode.ARMRegisterOffset(0, ARMRegister.getR(13))));
                 getRightOperand().codeGenExprARM(compiler, floatReg);
-                // Utiliser S0 comme registre temporaire 
                 ARMFloatRegister tempReg = ARMFloatRegister.getS(0);
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(tempReg, floatReg));
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VLDR(floatReg, new fr.ensimag.arm.pseudocode.ARMRegisterOffset(0, ARMRegister.getR(13))));
@@ -105,24 +97,17 @@ public class Plus extends AbstractOpArith {
         {
             ARMRegister intReg = (ARMRegister) register;
             ARMRegisterController registerController = compiler.getARMRegisterController();
-
-            // mettre la valeur d'operande gauche dans register
             getLeftOperand().codeGenExprARM(compiler, intReg);
 
-            // on cherche un registre libre
             ARMRegister freeReg = registerController.getFreeRegister();
 
-            // cas registre libre trouve
             if (freeReg!= null)
             {
                 getRightOperand().codeGenExprARM(compiler, freeReg);
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADDS(intReg, intReg, freeReg));
                 compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BVS(new fr.ensimag.arm.pseudocode.Label("arithmetic_overflow")));
-                // on n a pas encore besoin du registre, on le libere
                 registerController.releaseRegister();
             }
-
-            // cas pas de registre libre
             else
             {
                 // je suis la methode du poly

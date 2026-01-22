@@ -1,0 +1,17 @@
+// Description: Class with object field (nested objects)
+// Expected: Exit code 0
+
+class Inner {
+    protected int value;
+}
+
+class Outer {
+    protected Inner inner;
+    protected int data;
+}
+
+{
+    Outer o;
+    o = new Outer();
+    println("Outer created (contains Inner field)");
+}

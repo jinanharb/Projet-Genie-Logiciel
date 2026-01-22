@@ -1,0 +1,16 @@
+// Description: Class with multiple fields of different types
+// Expected: Exit code 0
+
+class Record {
+    protected int a;
+    protected int b;
+    protected int c;
+    protected int d;
+    protected int e;
+}
+
+{
+    Record r;
+    r = new Record();
+    println("Record created with 5 fields");
+}

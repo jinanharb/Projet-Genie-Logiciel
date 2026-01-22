@@ -98,19 +98,8 @@ public class DeclVar extends AbstractDeclVar {
     // added for ARM
     protected void codeGenDeclVarARM(DecacCompiler compiler) 
     {
-        // allocating stack space, increments each time to give separate space for each new variable
-        int k = compiler.getIncrementglobalVarRank();
+        int offset = compiler.getARMVariableOffset(this.varName.getVariableDefinition());
 
-        // armv7 32 bit then each variable requires 4 bytes
-        int offset = 4 * (k - 1);
-        
-        // Save the adress of this variable for later
-        if (this.varName.getExpDefinition() != null) 
-        {
-            compiler.setARMVariableOffset(this.varName.getVariableDefinition(), offset);
-        }
-
-        // retrieving the variable type
         fr.ensimag.deca.context.Type declaredType = null;
         try 
         {
@@ -120,14 +109,12 @@ public class DeclVar extends AbstractDeclVar {
         {
             // left empty for now
         }
-        
-        // Store R2 to stack memory location [SP, #offset], ARM instructions need an adress in this format
+    
         ARMRegisterOffset spAddr = new ARMRegisterOffset(offset, ARMRegister.R13);
 
         // cas float
         if (declaredType != null && declaredType.isFloat())
         {
-            // use S1 as scratch for initialization
             ARMFloatRegister floatScratch = ARMFloatRegister.getS(1);
 
             initialization.codeGenInitARM(compiler, floatScratch, declaredType);
@@ -138,7 +125,6 @@ public class DeclVar extends AbstractDeclVar {
         // cas int
         else
         {
-            // use R2 as scratch for initialization
             initialization.codeGenInitARM(compiler, ARMRegister.getR(2), declaredType);
 
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR(ARMRegister.getR(2), spAddr));

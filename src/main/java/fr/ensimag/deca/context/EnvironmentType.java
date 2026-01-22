@@ -48,11 +48,10 @@ public class EnvironmentType {
         OBJECT = new ClassType(objectSymb, Location.BUILTIN, null);
         ClassDefinition objectDef = OBJECT.getDefinition();
 
-        // Ajout de equals
         Signature sigEquals = new Signature();
         sigEquals.add(OBJECT);
         MethodDefinition equalsDef = new MethodDefinition(BOOLEAN, 
-            Location.BUILTIN, sigEquals, 0);
+            Location.BUILTIN, sigEquals, -1);  
         try {objectDef.getMembers().declare(compiler.createSymbol("equals"), equalsDef);
         } catch (EnvironmentExp.DoubleDefException doubleDef){
             throw new AssertionError("equals est deja defini dans Object", doubleDef);

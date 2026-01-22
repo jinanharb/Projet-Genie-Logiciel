@@ -1,0 +1,12 @@
+// Division special cases
+{
+    int a = 10;
+    int b = 3;
+    int c = a / b;
+    int d = 1;
+    int e = a / d;
+    float f1 = 10.0;
+    float f2 = 3.0;
+    float f3 = f1 / f2;
+    println("10/3=", c, " 10/1=", e, " 10.0/3.0=", f3);
+}

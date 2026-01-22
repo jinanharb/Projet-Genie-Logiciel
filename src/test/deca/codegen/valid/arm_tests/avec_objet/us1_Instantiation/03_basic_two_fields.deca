@@ -1,0 +1,13 @@
+// Description: Basic instantiation - class with two fields
+// Expected output: "Point created with 2 fields"
+
+class Point {
+    protected int x;
+    protected int y;
+}
+
+{
+    Point p;
+    p = new Point();
+    println("Point created with 2 fields");
+}

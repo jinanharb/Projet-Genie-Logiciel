@@ -1,0 +1,22 @@
+// Description: Complex mix of inherited fields and methods
+// Expected output: Methods interact correctly
+
+class Counter {
+    int increment(int c) {
+        return c + 1;
+    }
+}
+
+class DoubleCounter extends Counter {
+    int doubleIncrement(int c) {
+        int tmp;
+        tmp = this.increment(c);
+        return this.increment(tmp);
+    }
+}
+
+{
+    DoubleCounter dc = new DoubleCounter();
+    println(dc.increment(0));
+    println(dc.doubleIncrement(0));
+}

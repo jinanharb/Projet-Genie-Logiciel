@@ -8,6 +8,10 @@ import fr.ensimag.deca.context.ContextualError;
 import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMRegisterList;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
 
 public class Return extends AbstractInst{
 
@@ -30,6 +34,12 @@ public class Return extends AbstractInst{
   @Override
    protected void codeGenInst(DecacCompiler compiler){};
 
+   @Override
+   protected void codeGenInstARM(DecacCompiler compiler) 
+   {
+       rValue.codeGenExprARM(compiler, ARMRegister.R0);
+   }
+
 
    @Override
     public void decompile(IndentPrintStream s) {
@@ -43,7 +53,7 @@ public class Return extends AbstractInst{
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        rValue.iter(f);
     }
 
       

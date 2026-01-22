@@ -12,6 +12,7 @@ import fr.ensimag.deca.context.ExpDefinition;
 import fr.ensimag.deca.context.MethodDefinition;
 import fr.ensimag.deca.context.Signature;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.deca.tools.SymbolTable.Symbol;
 
 import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.NullOperand;
@@ -27,6 +28,14 @@ import fr.ensimag.ima.pseudocode.instructions.CMP;
 import fr.ensimag.ima.pseudocode.instructions.SUBSP;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.Label;
+
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMFloatRegister;
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
+import fr.ensimag.arm.pseudocode.ARMRegisterList;
 
 public class MethodCall extends AbstractExpr {
     private AbstractExpr objet;
@@ -50,13 +59,18 @@ public class MethodCall extends AbstractExpr {
                 }
 
                 ClassDefinition class2 = ((ClassType) typeClass2).getDefinition();
-                ExpDefinition methodDefExp = class2.getMembers().get(methodName.getName());
+                
+                // Convert method name to compiler's symbol table
+                Symbol methodSymbol = compiler.createSymbol(methodName.getName().getName());
+                
+                ExpDefinition methodDefExp = class2.getMembers().get(methodSymbol);
                 if (methodDefExp == null || !methodDefExp.isMethod()){
                     throw new ContextualError("La methode " + methodName.getName()+ " n'est pas definie",
                 this.getLocation());
                 }
 
                 MethodDefinition methodDef = methodDefExp.asMethodDefinition("Erreur dans la definition de la methode", this.getLocation());
+                methodName.setDefinition(methodDef);
 
                 Signature sig = methodDef.getSignature(); 
                 if (arguments.size() != sig.size()){
@@ -99,7 +113,15 @@ public class MethodCall extends AbstractExpr {
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        objet.iter(f);
+        methodName.iter(f);
+        arguments.iter(f);
+    }
+
+    @Override
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
+        codeGenExprARM(compiler, ARMRegister.R0);
     }
 
     @Override
@@ -146,6 +168,189 @@ public class MethodCall extends AbstractExpr {
         if(!register.equals(Register.R0)){
             compiler.addInstruction(new LOAD(Register.R0 , register));
         }
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register)
+    {
+        MethodDefinition methodDef = methodName.getMethodDefinition();
+        int numParams = arguments.size();
+        int stackParams = Math.max(0, numParams - 3);
+
+        // store values in temporary registers
+        ARMRegister[] paramRegs = new ARMRegister[Math.min(numParams, 3)];
+        ARMRegister objReg = compiler.getARMRegisterController().getFreeRegister();
+        
+        if (objReg == null) {
+            objReg = ARMRegister.R0;
+        }
+  
+        objet.codeGenExprARM(compiler, objReg);
+        
+        for (int i = 0; i < Math.min(numParams, 3); i++)
+        {
+            AbstractExpr arg = arguments.getList().get(i);
+            
+            // cas float
+            if (arg.getType().isFloat()) 
+            {
+                ARMFloatRegister floatReg = compiler.getARMFloatRegisterController().getFreeRegister();
+                if (floatReg == null) 
+                {
+                    floatReg = ARMFloatRegister.S0; 
+                }
+                arg.codeGenExprARM(compiler, floatReg);
+                
+                paramRegs[i] = compiler.getARMRegisterController().getFreeRegister();
+                if (paramRegs[i] == null) 
+                {
+                    ARMRegister[] targetRegs = {ARMRegister.R1, ARMRegister.R2, ARMRegister.R3};
+                    paramRegs[i] = targetRegs[i];
+                }
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(paramRegs[i], floatReg));
+                compiler.getARMFloatRegisterController().releaseRegister(floatReg);
+            } else 
+            {
+                paramRegs[i] = compiler.getARMRegisterController().getFreeRegister();
+                
+                if (paramRegs[i] == null) 
+                {
+                    ARMRegister[] targetRegs = {ARMRegister.R1, ARMRegister.R2, ARMRegister.R3};
+                    paramRegs[i] = targetRegs[i];
+                }
+                
+                arg.codeGenExprARM(compiler, paramRegs[i]);
+            }
+        }
+        
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(new ARMRegisterList("R1, R2, R3")));
+
+        // Handle stack parameters (if > 3 parameters)
+        for (int i = numParams - 1; i >= 3; i--)
+        {
+            AbstractExpr arg = arguments.getList().get(i);
+            
+            if (arg.getType().isFloat()) 
+            {
+                ARMFloatRegister floatReg = compiler.getARMFloatRegisterController().getFreeRegister();
+                if (floatReg == null) 
+                {
+                    floatReg = ARMFloatRegister.S0;
+                }
+                arg.codeGenExprARM(compiler, floatReg);
+            
+                ARMRegister tempReg = compiler.getARMRegisterController().getFreeRegister();
+                if (tempReg == null) 
+                {
+                    tempReg = ARMRegister.R4;
+                }
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(tempReg, floatReg));
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(new ARMRegisterList(tempReg.toString())));
+                compiler.getARMFloatRegisterController().releaseRegister(floatReg);
+            } else  
+            {
+                ARMRegister tempReg = compiler.getARMRegisterController().getFreeRegister();
+                
+                if (tempReg == null) 
+                {
+                    tempReg = ARMRegister.R4;
+                }
+                
+                arg.codeGenExprARM(compiler, tempReg);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(new ARMRegisterList(tempReg.toString())));
+            }
+        }
+
+        // move parameters to correct registers (R0 = this, R1-R3 = params)
+        if(!objReg.equals(ARMRegister.R0))
+        {
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(ARMRegister.R0, objReg));
+        }
+        
+        ARMRegister[] targetRegs = {ARMRegister.R1, ARMRegister.R2, ARMRegister.R3};
+        for (int i = 0; i < paramRegs.length; i++)
+        {
+            if(paramRegs[i] != null && !paramRegs[i].equals(targetRegs[i]))
+            {
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(targetRegs[i], paramRegs[i]));
+            }
+        }
+
+        // call method
+        if(isVirtualCall(methodDef))
+        {
+            generateVirtualCall(compiler, methodDef);
+        }
+        else
+        {
+            generateDirectCall(compiler, methodDef);
+        }
+
+        // clean up stack if there were extra args
+        if(stackParams>0)
+        {
+            int stackBytes = stackParams * 4;
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADD(ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackBytes)));
+        }
+
+        // restore caller-saved registers (except R0)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(new ARMRegisterList("R1, R2, R3")));
+        
+        Type returnType = methodDef.getType();
+        if (returnType.isFloat()) 
+        {
+            // Float return value: R0 contains the float bits
+            if (register instanceof ARMFloatRegister) 
+            {
+                ARMFloatRegister floatReg = (ARMFloatRegister) register;
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(floatReg, ARMRegister.R0));
+            } else 
+            {
+                ARMRegister intReg = (ARMRegister) register;
+                if (!intReg.equals(ARMRegister.R0)) 
+                {
+                    compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(intReg, ARMRegister.R0));
+                }
+            }
+        } else 
+        {
+            if (!((ARMRegister)register).equals(ARMRegister.R0)) 
+            {
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV((ARMRegister)register, ARMRegister.R0));
+            }
+        }
+    }
+
+    // helper functions:
+
+    private boolean isVirtualCall(MethodDefinition methodDef)
+    {
+        // check if method is in vtable (index>=0) and not final
+        return methodDef.getIndex() >= 0;
+    }
+
+    private void generateVirtualCall(DecacCompiler compiler, MethodDefinition methodDef)
+    {
+        ARMRegister vtableReg = ARMRegister.R4; // temp register for vtable
+
+        // load vtable pointer from object (in R0)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(vtableReg, new ARMRegisterOffset(0, ARMRegister.R0)));
+
+        int methodIndex = methodDef.getIndex();
+        int vtableOffset = (methodIndex + 1) * 4; 
+
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(vtableReg, new ARMRegisterOffset(vtableOffset, vtableReg)));
+
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BLX(vtableReg));
+    }
+
+    private void generateDirectCall(DecacCompiler compiler, MethodDefinition methodDef)
+    {
+        String methodLabelStr = methodDef.getLabel().toString();
+
+        fr.ensimag.arm.pseudocode.Label methodLabel = new fr.ensimag.arm.pseudocode.Label(methodLabelStr);
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(methodLabel));
     }
 
 

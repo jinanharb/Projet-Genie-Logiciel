@@ -148,19 +148,19 @@ public abstract class AbstractExpr extends AbstractInst {
         throw new UnsupportedOperationException("codeGenExpr not implemented for " + this.getClass().getSimpleName());
     }
 
-    //ARM version: generates code to compute expression and place result in ARM register
+    // added for ARM
+    //generates code to compute expression and place result in ARM register
     protected void codeGenExprARM(fr.ensimag.deca.DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) 
     {
-        if (this instanceof NullLiteral) {
+        if (this instanceof NullLiteral) 
+        {
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(register, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
             return;
         }           
         throw new UnsupportedOperationException("codeGenExprARM not implemented for " + this.getClass().getSimpleName());
     }
 
-    /**
-     * Generate ARM code to print this expression
-     */
+    // Generate ARM code to print this expression
     protected void codeGenPrintARM(DecacCompiler compiler) 
     {
         if (getType().isInt()) 

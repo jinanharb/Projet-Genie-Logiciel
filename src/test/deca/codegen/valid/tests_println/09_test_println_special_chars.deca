@@ -1,6 +1,0 @@
-// Test: println with special characters
-{
-    println("Line1");
-    println("Line2");
-    println("Tab	Test");
-}

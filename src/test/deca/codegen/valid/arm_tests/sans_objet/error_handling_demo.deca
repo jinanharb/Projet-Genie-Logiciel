@@ -1,0 +1,41 @@
+// Description:
+//    Demonstrates error handling for ARM code generation
+//    Tests: modulo by zero, division by zero, arithmetic overflow
+//
+//
+// Historique:
+//    cree le 18/01/2026
+
+{
+    // Declare all variables first
+    int a = 10;
+    int b = 3;
+    int c;
+    int d;
+    int maxval = 2147483647;
+    int overflow;
+    int modZero;
+    int divZero;
+    
+    // Test 1: Normal modulo (should work)
+    c = a % b;  // c = 1
+    println("10 % 3 = ", c);
+    
+    // Test 2: Normal division (should work) 
+    d = 10 / 2;  // d = 5
+    println("10 / 2 = ", d);
+    
+    // Test 3: Overflow detection (enabled)
+    //overflow = maxval + 1;  // Would trigger overflow
+    //println("Overflow test: ", overflow);
+    
+    // Test 4: Modulo zero check (code generated)
+    //modZero = 10 % 0;  // Would trigger modulo_by_zero
+    //println("Modulo by zero: ", modZero);
+    
+    // Test 5: Division zero check (code generated)
+    divZero = 10 / 0;  // Would trigger div_by_zero
+    println("Division by zero: ", divZero);
+
+    // uncomment each case separately, it will throw the correspondant error
+}

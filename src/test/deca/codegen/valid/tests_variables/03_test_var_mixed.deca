@@ -1,8 +1,0 @@
-// Mixed variable types
-{
-    int i1 = 1;
-    float f1 = 2.0;
-    int i2 = 3;
-    float f2 = 4.0;
-    int i3 = 5;
-}

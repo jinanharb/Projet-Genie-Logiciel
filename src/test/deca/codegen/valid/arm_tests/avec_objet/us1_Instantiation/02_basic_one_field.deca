@@ -1,0 +1,12 @@
+// Description: Basic instantiation - class with one integer field
+// Expected output: "Point created with 1 field"
+
+class Point {
+    protected int x;
+}
+
+{
+    Point p;
+    p = new Point();
+    println("Point created with 1 field");
+}

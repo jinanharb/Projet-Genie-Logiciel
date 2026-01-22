@@ -1,0 +1,25 @@
+// Description: Three different classes
+// Expected: Exit code 0
+
+class First {
+    protected int speed;
+}
+
+class Second {
+    protected int doors;
+}
+
+class Third {
+    protected int wheels;
+}
+
+{
+    First f;
+    Second s;
+    Third t;
+    
+    f = new First();
+    s = new Second();
+    t = new Third();
+    println("Created First, Second, and Third");
+}

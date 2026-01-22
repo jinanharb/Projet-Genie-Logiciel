@@ -1,0 +1,37 @@
+// Description: Four different classes with varying field counts
+// Expected: Exit code 0
+
+class One {
+    protected int a;
+}
+
+class Two {
+    protected int b;
+    protected int c;
+}
+
+class Three {
+    protected int d;
+    protected int e;
+    protected int f;
+}
+
+class Four {
+    protected int g;
+    protected int h;
+    protected int i;
+    protected int j;
+}
+
+{
+    One o1;
+    Two o2;
+    Three o3;
+    Four o4;
+    
+    o1 = new One();
+    o2 = new Two();
+    o3 = new Three();
+    o4 = new Four();
+    println("Created 4 classes with 1, 2, 3, and 4 fields");
+}

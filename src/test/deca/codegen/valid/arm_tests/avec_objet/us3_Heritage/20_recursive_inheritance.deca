@@ -1,0 +1,20 @@
+// Description: Calls through inheritance
+// Expected output: Methods work correctly
+
+class SimpleMath {
+    int double(int n) {
+        return n + n;
+    }
+}
+
+class ExtendedMath extends SimpleMath {
+    int triple(int n) {
+        return n + n + n;
+    }
+}
+
+{
+    ExtendedMath em = new ExtendedMath();
+    println(em.double(5));
+    println(em.triple(4));
+}

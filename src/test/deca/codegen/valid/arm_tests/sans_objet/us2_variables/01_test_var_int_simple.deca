@@ -1,0 +1,9 @@
+// Simple integer variables
+{
+    int x = 5;
+    int y = 10;
+    int z = 15;
+    println("x = ", x);
+    println("y = ", y);
+    println("z = ", z);
+}

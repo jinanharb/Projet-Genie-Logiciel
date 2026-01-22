@@ -30,6 +30,12 @@ import fr.ensimag.ima.pseudocode.instructions.TSTO;
 import fr.ensimag.ima.pseudocode.instructions.WNL;
 import fr.ensimag.ima.pseudocode.instructions.WSTR;
 
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMRegisterList;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
+
 
 
 public class DeclMethod extends AbstractDeclMethod {
@@ -57,7 +63,7 @@ public class DeclMethod extends AbstractDeclMethod {
          ClassDefinition superClass, ClassDefinition currentClass)
         throws ContextualError{
         Type typeOfReturn = this.typeReturn.verifyType3(compiler);
-        Symbol nameReturn = compiler.createSymbol(this.methodName.getName().getName());
+        Symbol methodSymbol = compiler.createSymbol(this.methodName.getName().getName());
 
         signature = new Signature();
         for (AbstractDeclParam param : declParams.getList()){
@@ -65,49 +71,77 @@ public class DeclMethod extends AbstractDeclMethod {
             signature.add(paramType);        
          }
 
-        ExpDefinition superDef = superClass.getMembers().get(methodName.getName());
-            if (superDef != null){
+        ExpDefinition superDef = superClass.getMembers().get(methodSymbol);
+        if (superDef != null){
 
-                MethodDefinition superMethod = superDef.asMethodDefinition("Redefinition d'un champ en methode",
-                methodName.getLocation());
-                
-                if (!signature.sameSignature(superMethod.getSignature())){
-                    throw new ContextualError("La methode redefinie " + methodName.getName() + " n'a pas la meme signature que la methode heritee", 
-                    methodName.getLocation());
-                }
-
-                Type superReturnType = superMethod.getType();
-
-                boolean compatible;
-                if(typeOfReturn.isClass() && superReturnType.isClass()){
-                    compatible = ((ClassType) typeOfReturn).isSubClassOf((ClassType) superReturnType);
-                } else {
-                    compatible = typeOfReturn.sameType(superReturnType);
-                }
-
-                if (!compatible){
-                    throw new ContextualError("Le type de retour de la methode " + methodName.getName() +
-                    " est incompatible avec celui de la methode heritee", this.getLocation());
-                }
-            }
-            int methodIndex = currentClass.getNumberOfMethods();
-            currentClass.incNumberOfMethods();
-
-            MethodDefinition methodDef = new MethodDefinition(typeOfReturn, this.getLocation(), signature, methodIndex);
+            MethodDefinition superMethod = superDef.asMethodDefinition("Redefinition d'un champ en methode",
+            methodName.getLocation());
             
-            try {
-                currentClass.getMembers().declare(methodName.getName(), methodDef);
-            }catch (EnvironmentExp.DoubleDefException doubleDef){
-                throw new ContextualError(
-                    "La methode " + methodName.getName() + " est deja definie dans cette classe", this.getLocation());
+            if (!signature.sameSignature(superMethod.getSignature())){
+                throw new ContextualError("La methode redefinie " + methodName.getName() + " n'a pas la meme signature que la methode heritee", 
+                methodName.getLocation());
             }
-            methodName.setDefinition(methodDef);
+
+            Type superReturnType = superMethod.getType();
+
+            boolean compatible;
+            if(typeOfReturn.isClass() && superReturnType.isClass()){
+                compatible = ((ClassType) typeOfReturn).isSubClassOf((ClassType) superReturnType);
+            } else {
+                compatible = typeOfReturn.sameType(superReturnType);
+            }
+
+            if (!compatible){
+                throw new ContextualError("Le type de retour de la methode " + methodName.getName() +
+                " est incompatible avec celui de la methode heritee", this.getLocation());
+            }
         }
+        
+        int methodIndex;
+        if (superDef != null && superDef.isMethod()) 
+        {
+            // Overriding a method, check if it's from Object (index < 0)
+            MethodDefinition superMethodDef = (MethodDefinition)superDef;
+            
+            if (superMethodDef.getIndex() < 0) 
+            {
+                methodIndex = currentClass.getNumberOfMethods();
+                currentClass.incNumberOfMethods();
+            } else 
+            {
+                methodIndex = superMethodDef.getIndex();
+            }
+        } 
+        else 
+        {
+            methodIndex = currentClass.getNumberOfMethods();
+            currentClass.incNumberOfMethods();
+        }
+
+        MethodDefinition methodDef = new MethodDefinition(typeOfReturn, this.getLocation(), signature, methodIndex);
+        
+        try 
+        {
+            currentClass.getMembers().declare(methodSymbol, methodDef);
+        }
+        catch (EnvironmentExp.DoubleDefException doubleDef)
+        {
+            throw new ContextualError(
+                "La methode " + methodName.getName() + " est deja definie dans cette classe", this.getLocation());
+        }
+        methodName.setDefinition(methodDef);
+    }
     
     @Override 
     protected void verifyDeclMethod3(DecacCompiler compiler,
      ClassDefinition currentClass)
     throws ContextualError{
+        // Set method label for code generation (needed for both IMA and ARM)
+        String class_name = currentClass.getType().toString(); 
+        String method_name = methodName.getName().toString();
+        Label method_label = new Label("code" + "." + class_name + "." + method_name);
+        methodName.getMethodDefinition().setLabel(method_label);
+        
         envParams = new EnvironmentExp(null);
         Type typeOfReturn = this.typeReturn.verifyType3(compiler);
         declParams.verifyListDeclParam3(compiler, envParams);
@@ -157,8 +191,6 @@ public class DeclMethod extends AbstractDeclMethod {
             compiler.addInstruction(new ERROR());
         }
 
-        
-
         //Label de fin de methode
         
         Label fin = new Label("fin" + "."+ class_name + "." + method_name);
@@ -174,12 +206,72 @@ public class DeclMethod extends AbstractDeclMethod {
         //on nettoie un peu 
         compiler.addInstruction(new SUBSP(d2));
         //return 
-        compiler.addInstruction(new RTS());
+        compiler.addInstruction(new RTS());      
+    }
 
+    // added for ARM
+    protected void codeGenDeclMethodARM(DecacCompiler compiler) 
+    {
+        compiler.addARMLabel(new fr.ensimag.arm.pseudocode.Label(methodName.getMethodDefinition().getLabel().toString()));
 
+        // save callee-saved registers
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(new ARMRegisterList("R4, R5, R6, R7, R8, R9, R10, R11, LR")));
 
+        // Calculate total stack space needed: this + parameters + local variables
+        int numParams = declParams.size();
+        int localVarCount = methodBody.getNbrVariables();
+        int totalSlots = 1 + numParams + localVarCount;
+        int stackSpace = 0;
         
+        if (totalSlots > 0) 
+        {
+            stackSpace = totalSlots * 4;
+            // Ensure 8-byte alignment
+            if (stackSpace % 8 != 0) {
+                stackSpace += 4;
+            }
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.SUB(ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackSpace)));
+        }
         
+        compiler.setARMThisOffset(0);  
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR(ARMRegister.R0, new ARMRegisterOffset(0, ARMRegister.SP)));
+        
+        // Store parameters to stack 
+        int paramIndex = 0;
+        for (AbstractDeclParam param : declParams.getList()) 
+        {
+            int paramOffset = (paramIndex + 1) * 4; 
+            compiler.setARMVariableOffset(param.getParamName().getExpDefinition(), paramOffset);
+            
+            if (paramIndex < 3) 
+            {
+                ARMRegister sourceReg = ARMRegister.getR(paramIndex + 1);
+                compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR(sourceReg, new ARMRegisterOffset(paramOffset, ARMRegister.SP)));
+            }
+            paramIndex++;
+        }
+
+        // Assign offsets to local variables (after this and parameters)
+        int localVarOffset = (1 + numParams) * 4;
+        for (AbstractDeclVar var : methodBody.getVarList().getList()) 
+        {
+            compiler.setARMVariableOffset(var.getVarName().getExpDefinition(), localVarOffset);
+            localVarOffset += 4;
+        }
+
+        // Generate method body
+        methodBody.codeGenMethodBodyARM(compiler);
+
+        compiler.setARMThisOffset(null);
+
+        // Deallocate stack space
+        if (stackSpace > 0) 
+        {
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.ADD(ARMRegister.SP, ARMRegister.SP, new ARMImmediateInteger(stackSpace)));
+        }
+
+        // Restore callee-saved registers and return (POP PC returns)
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.POP(new ARMRegisterList("R4, R5, R6, R7, R8, R9, R10, R11, PC")));
     }
 
     @Override
@@ -192,7 +284,10 @@ public class DeclMethod extends AbstractDeclMethod {
 
     @Override
     protected void iterChildren(TreeFunction f) {
-        throw new UnsupportedOperationException("Not yet supported");
+        typeReturn.iter(f);
+        methodName.iter(f);
+        declParams.iter(f);
+        methodBody.iter(f);
     }
 
     @Override

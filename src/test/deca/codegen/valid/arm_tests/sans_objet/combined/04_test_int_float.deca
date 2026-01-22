@@ -1,0 +1,7 @@
+// test int to float conversion
+{
+    int i1 = 1;
+    float f1 = 1.5;
+    float f = f1 + i1;
+    println("f =", f);
+}

@@ -1,0 +1,13 @@
+// Description: Class with boolean fields
+// Expected output: "Flags created with 2 boolean fields"
+
+class Flags {
+    protected boolean active;
+    protected boolean ready;
+}
+
+{
+    Flags f;
+    f = new Flags();
+    println("Flags created with 2 boolean fields");
+}

@@ -1,0 +1,26 @@
+// Description: Multiple different classes instantiated
+// Expected output: "Created Point, Counter, and Empty"
+
+class Point {
+    protected int x;
+    protected int y;
+}
+
+class Counter {
+    protected int value;
+}
+
+class Empty {
+}
+
+{
+    Point p;
+    Counter c;
+    Empty e;
+    
+    p = new Point();
+    c = new Counter();
+    e = new Empty();
+    
+    println("Created Point, Counter, and Empty");
+}

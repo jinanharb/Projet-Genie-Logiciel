@@ -15,8 +15,15 @@ public abstract class AbstractMethodBody extends Tree {
 
     protected abstract void codeGenMethodBody(DecacCompiler compiler);
     
+    // added for ARM
+    protected abstract void codeGenMethodBodyARM(DecacCompiler compiler);
+    
     protected  int getNbrVariables(){
         return 0;
+    }
+
+    protected ListDeclVar getVarList(){
+        return new ListDeclVar();
     }
 
 

@@ -41,5 +41,11 @@ public abstract class AbstractDeclMethod extends Tree {
         
     }
 
+    // added for ARM
+    protected void codeGenDeclMethodARM(DecacCompiler compiler) 
+    {
+        // Default empty implementation, to beoverridden in DeclMethod
+    }
+
     
 }

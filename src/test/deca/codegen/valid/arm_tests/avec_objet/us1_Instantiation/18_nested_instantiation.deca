@@ -1,0 +1,23 @@
+// Description: Nested object instantiation
+// Expected: Exit code 0
+
+class Point {
+    protected int x;
+    protected int y;
+}
+
+class Rectangle {
+    protected Point topLeft;
+    protected Point bottomRight;
+}
+
+{
+    Rectangle r;
+    Point p1;
+    Point p2;
+    
+    r = new Rectangle();
+    p1 = new Point();
+    p2 = new Point();
+    println("Created Rectangle and 2 Points");
+}

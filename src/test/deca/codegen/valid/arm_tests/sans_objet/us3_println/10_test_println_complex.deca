@@ -1,0 +1,17 @@
+// Test: complex println with multiple operations
+{
+    int a = 5;
+    int b = 10;
+    float x = 2.5;
+    float y = 3.5;
+    
+    println("Integers:");
+    println(a);
+    println(b);
+    println(a + b);
+    
+    println("Floats:");
+    println(x);
+    println(y);
+    println(x + y);
+}

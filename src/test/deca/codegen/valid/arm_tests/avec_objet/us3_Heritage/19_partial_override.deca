@@ -1,0 +1,22 @@
+// Description: Partial override - override some methods, keep others
+// Expected output: Mix of parent and child methods
+
+class Base {
+    int m1() { return 10; }
+    int m2() { return 20; }
+    int m3() { return 30; }
+    int m4() { return 40; }
+}
+
+class Derived extends Base {
+    int m2() { return 200; }
+    int m4() { return 400; }
+}
+
+{
+    Derived d = new Derived();
+    println(d.m1());  // From Base
+    println(d.m2());  // Overridden
+    println(d.m3());  // From Base
+    println(d.m4());  // Overridden
+}

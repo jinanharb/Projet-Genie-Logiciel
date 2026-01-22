@@ -1,0 +1,38 @@
+// Description: Deep override chain - same method overridden at each level
+// Expected output: Most derived version called
+
+class A {
+    void display() {
+        println("A");
+    }
+}
+
+class B extends A {
+    void display() {
+        println("B");
+    }
+}
+
+class C extends B {
+    void display() {
+        println("C");
+    }
+}
+
+class D extends C {
+    void display() {
+        println("D");
+    }
+}
+
+{
+    A a = new A();
+    B b = new B();
+    C c = new C();
+    D d = new D();
+    
+    a.display();
+    b.display();
+    c.display();
+    d.display();
+}

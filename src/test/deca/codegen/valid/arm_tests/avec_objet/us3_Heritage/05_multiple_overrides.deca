@@ -1,0 +1,30 @@
+// Description: Multiple method overrides in chain
+// Expected output: Each level can override
+
+class Level1 {
+    int getValue() {
+        return 100;
+    }
+}
+
+class Level2 extends Level1 {
+    int getValue() {
+        return 200;
+    }
+}
+
+class Level3 extends Level2 {
+    int getValue() {
+        return 300;
+    }
+}
+
+{
+    Level1 obj1 = new Level1();
+    Level2 obj2 = new Level2();
+    Level3 obj3 = new Level3();
+    
+    println(obj1.getValue());
+    println(obj2.getValue());
+    println(obj3.getValue());
+}

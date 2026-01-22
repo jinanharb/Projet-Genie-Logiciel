@@ -1,0 +1,29 @@
+// Description: Mix of inherited and overridden methods
+// Expected output: Correct version of each method called
+
+class Base {
+    void method1() {
+        println("Base.method1");
+    }
+    
+    void method2() {
+        println("Base.method2");
+    }
+}
+
+class Derived extends Base {
+    void method2() {
+        println("Derived.method2");
+    }
+    
+    void method3() {
+        println("Derived.method3");
+    }
+}
+
+{
+    Derived d = new Derived();
+    d.method1();  // Inherited from Base
+    d.method2();  // Overridden in Derived
+    d.method3();  // Own method in Derived
+}

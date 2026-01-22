@@ -12,8 +12,14 @@ import fr.ensimag.deca.context.EnvironmentExp;
 import fr.ensimag.deca.context.FieldDefinition;
 import fr.ensimag.deca.context.Type;
 import fr.ensimag.deca.tools.IndentPrintStream;
+import fr.ensimag.deca.tools.SymbolTable.Symbol;
 import fr.ensimag.ima.pseudocode.RegisterOffset;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
+// added for ARM
+import fr.ensimag.arm.pseudocode.ARMOperand;
+import fr.ensimag.arm.pseudocode.ARMRegister;
+import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
+import fr.ensimag.arm.pseudocode.ARMRegisterOffset;
 
 public class Selection extends AbstractLValue {
 
@@ -34,13 +40,15 @@ public class Selection extends AbstractLValue {
         }
         ClassDefinition class2 = ((ClassType) exprType).getDefinition(); 
           
+        // Convert to compiler's symbol table
+        Symbol fieldSymbol = compiler.createSymbol(i.getName().getName());
         
-        if (class2.getMembers().get(i.getName()) == null){
+        if (class2.getMembers().get(fieldSymbol) == null){
             throw new ContextualError("Le champ "+ i.getName()+ " n'est pas defini dans le classe " + class2,
         this.getLocation());
         }
 
-        FieldDefinition fieldDef = class2.getMembers().get(i.getName()).asFieldDefinition(i.getName() + " n'est pas un champ", this.getLocation());
+        FieldDefinition fieldDef = class2.getMembers().get(fieldSymbol).asFieldDefinition(i.getName() + " n'est pas un champ", this.getLocation());
         i.setDefinition(fieldDef);
         Visibility fieldVisib = this.i.getFieldDefinition().getVisibility();
 
@@ -67,6 +75,38 @@ public class Selection extends AbstractLValue {
         FieldDefinition fieldDef = i.getFieldDefinition();
         int offset = fieldDef.getIndex() + 1; // +1 pour le pointeur de vtable
         compiler.addInstruction(new LOAD(new RegisterOffset(offset, register), register));
+    }
+
+    // added for ARM
+    @Override
+    protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
+    { 
+        // Evalue l'expression pour obtenir l'adresse de l'objet
+        expr.codeGenExprARM(compiler, register);
+    
+        // find the position of the field in the object
+        FieldDefinition fieldDef = i.getFieldDefinition();
+        int fieldIndex = fieldDef.getIndex();
+        int offset = (fieldIndex + 1) * 4;
+
+        // Load field from [register + offset] into same register
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR((ARMRegister) register,new ARMRegisterOffset(offset, (ARMRegister) register)));
+    }
+    
+    public void codeGenStoreARM(DecacCompiler compiler, ARMOperand valueRegister) 
+    {
+        ARMRegister objReg = compiler.getARMRegisterController().getFreeRegister();
+        
+        expr.codeGenExprARM(compiler, objReg);
+        
+        FieldDefinition fieldDef = i.getFieldDefinition();
+        int fieldIndex = fieldDef.getIndex();
+        int offset = (fieldIndex + 1) * 4;  
+        
+        // Store field value value to [objReg + offset]
+        compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.STR((ARMRegister) valueRegister,new ARMRegisterOffset(offset, objReg)));
+        
+        compiler.getARMRegisterController().releaseRegister();
     }
 
     public AbstractExpr expr;

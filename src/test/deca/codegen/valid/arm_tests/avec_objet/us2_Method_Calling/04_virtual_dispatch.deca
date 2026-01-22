@@ -1,0 +1,24 @@
+// US2 Test 04: Virtual dispatch (method override)
+// throws error: La superclasse Parent n'est pas definie (same pb for ima)
+
+// Expected output: "child = 2"
+
+class Parent {
+    int getNum() {
+        return 1;
+    }
+}
+
+
+class Child extends Parent {
+    int getNum() {
+        return 2;
+    }
+}
+
+{
+    Parent p;
+    p = new Child();
+    print("child = ");
+    println(p.getNum());
+}

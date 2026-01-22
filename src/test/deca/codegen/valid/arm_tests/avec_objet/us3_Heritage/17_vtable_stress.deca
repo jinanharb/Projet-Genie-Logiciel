@@ -1,0 +1,28 @@
+// Description: Stress test vtable with many methods
+// Expected output: All methods accessible and correct
+
+class Base {
+    int m1() { return 1; }
+    int m2() { return 2; }
+    int m3() { return 3; }
+    int m4() { return 4; }
+}
+
+class Derived extends Base {
+    int m5() { return 5; }
+    int m6() { return 6; }
+    int m7() { return 7; }
+    int m8() { return 8; }
+}
+
+{
+    Derived d = new Derived();
+    println(d.m1());
+    println(d.m2());
+    println(d.m3());
+    println(d.m4());
+    println(d.m5());
+    println(d.m6());
+    println(d.m7());
+    println(d.m8());
+}

@@ -32,7 +32,6 @@ public class Println extends AbstractPrint {
         {
             a.codeGenPrintARM(compiler);
         }
-        //ajout de l instruction pour le saut de ligne
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BL(new fr.ensimag.arm.pseudocode.Label("print_newline")));
     }
 

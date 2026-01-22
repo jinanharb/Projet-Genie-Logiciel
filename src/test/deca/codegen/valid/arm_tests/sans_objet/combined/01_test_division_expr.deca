@@ -1,0 +1,12 @@
+// Division with complex denominators
+{
+    int a = 100;
+    int b = 10;
+    int c = 5;
+    int result = a / (b - c);
+    float f1 = 50.0;
+    float f2 = 5.0;
+    float f3 = 2.5;
+    float fresult = f1 / (f2 + f3);
+    println("result=", result, " fresult=", fresult); // should print 20 6.66
+}

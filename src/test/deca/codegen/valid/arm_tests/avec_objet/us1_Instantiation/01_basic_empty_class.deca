@@ -1,0 +1,11 @@
+// Description: Basic instantiation - empty class with no fields
+// Expected output: "Empty class created"
+
+class Empty {
+}
+
+{
+    Empty e;
+    e = new Empty();
+    println("Empty class created");
+}

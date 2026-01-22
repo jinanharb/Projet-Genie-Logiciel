@@ -24,9 +24,10 @@ public class EmptyMain extends AbstractMain {
 
     // added for ARM
     @Override
-    protected void codeGenMainARM(DecacCompiler compiler) {
-        // Empty main for ARM - no code to generate
-    }
+    protected void codeGenMainARM(DecacCompiler compiler) 
+    {
+        // Empty main for ARM 
+     }
 
     @Override
     public int getNbVariables() {

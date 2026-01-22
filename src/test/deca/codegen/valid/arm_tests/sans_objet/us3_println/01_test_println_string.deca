@@ -1,0 +1,6 @@
+// Test: println with string literals
+{
+    println("Hello World");
+    println("Test");
+    println("ARM Assembly");
+}

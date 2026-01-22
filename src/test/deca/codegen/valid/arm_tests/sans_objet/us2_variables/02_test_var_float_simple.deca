@@ -1,0 +1,9 @@
+// Simple float variables
+{
+    float a = 1.5;
+    float b = 2.5;
+    float c = 3.5;
+    println("a = ", a);
+    println("b = ", b);
+    println("c = ", c);
+}

@@ -84,10 +84,8 @@ public class Or extends AbstractOpBool {
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP((ARMRegister) register, new ARMImmediateInteger(0)));
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BNE(trueLabel));
 
-        // la on est sur que le resultat est faux
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.B(endLabel));
 
-        // trueLabel: on stocke 1 dans le resultat
         compiler.addARMLabel(trueLabel);
         compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV((ARMRegister) register, new ARMImmediateInteger(1)));
 

@@ -1,0 +1,12 @@
+// Description: Declaration and instantiation inline
+// Expected: Exit code 0
+
+class Point {
+    protected int x;
+    protected int y;
+}
+
+{
+    Point p = new Point();
+    println("Point created with inline instantiation");
+}

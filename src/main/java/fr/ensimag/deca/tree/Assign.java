@@ -64,32 +64,39 @@ public class Assign extends AbstractBinaryExpr {
     @Override
     protected void codeGenExprARM(DecacCompiler compiler, ARMOperand register) 
     {
-        // Calculate right operand into the register
         getRightOperand().codeGenExprARM(compiler, register);
         
-        // Store value to left operand (variable)
-        Identifier leftId = (Identifier) this.getLeftOperand();
-        int offset = compiler.getARMVariableOffset(leftId.getVariableDefinition());
-        ARMRegisterOffset memAddr = new ARMRegisterOffset(offset, ARMRegister.SP);
-        
-        // Check if it's a float or int register
-        if (register instanceof ARMFloatRegister) 
+        if (this.getLeftOperand() instanceof Identifier) 
         {
-            ARMFloatRegister floatReg = (ARMFloatRegister) register;
-            compiler.addARMInstruction(new VSTR(floatReg, memAddr));
-        } else 
+            Identifier leftId = (Identifier) this.getLeftOperand();
+            int offset = compiler.getARMVariableOffset(leftId.getExpDefinition());
+            ARMRegisterOffset memAddr = new ARMRegisterOffset(offset, ARMRegister.SP);
+            
+            if (register instanceof ARMFloatRegister) 
+            {
+                ARMFloatRegister floatReg = (ARMFloatRegister) register;
+                compiler.addARMInstruction(new VSTR(floatReg, memAddr));
+            } else 
+            {
+                ARMRegister intReg = (ARMRegister) register;
+                compiler.addARMInstruction(new STR(intReg, memAddr));
+            }
+        } 
+        else if (this.getLeftOperand() instanceof Selection) 
         {
-            ARMRegister intReg = (ARMRegister) register;
-            compiler.addARMInstruction(new STR(intReg, memAddr));
+            Selection leftSel = (Selection) this.getLeftOperand();
+            leftSel.codeGenStoreARM(compiler, register);
         }
     }
 
-    // added for ARM - Assign can be used as instruction
+    // added for ARM
     @Override
-    protected void codeGenInstARM(DecacCompiler compiler) {
+    protected void codeGenInstARM(DecacCompiler compiler) 
+    {
         fr.ensimag.arm.pseudocode.ARMRegister register = compiler.getARMRegisterController().getFreeRegister();
-        if (register == null) {
-            register = fr.ensimag.arm.pseudocode.ARMRegister.getR(2); // fallback to R2
+        if (register == null) 
+        {
+            register = fr.ensimag.arm.pseudocode.ARMRegister.getR(2);
         }
         codeGenExprARM(compiler, register);
         compiler.getARMRegisterController().releaseRegister();

@@ -1,0 +1,9 @@
+// Division by zero - should exit with error
+{
+    int a = 10;
+    int b = 0;
+    int c;
+    println("Before division by zero");
+    c = a / b;
+    println("After division (should not print)");
+}

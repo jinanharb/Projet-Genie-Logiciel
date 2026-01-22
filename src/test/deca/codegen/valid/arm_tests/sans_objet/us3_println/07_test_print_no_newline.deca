@@ -1,0 +1,7 @@
+// Test: print without newline (multiple arguments on same line)
+{
+    print("X=");
+    print(42);
+    print(" Y=");
+    println(17);
+}

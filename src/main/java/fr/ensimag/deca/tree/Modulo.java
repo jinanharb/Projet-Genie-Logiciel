@@ -85,8 +85,7 @@ public class Modulo extends AbstractOpArith {
     //added for ARM
     @Override
     protected void codeGenExprARM(DecacCompiler compiler, fr.ensimag.arm.pseudocode.ARMOperand register) 
-    {     
-        // Modulo only works on integers (verified in verifyExpr3)
+    {
         // ARM doesn't have modulo instruction, compute: a % b = a - (a/b)*b
 
         ARMRegister intReg = (ARMRegister) register;
@@ -104,8 +103,7 @@ public class Modulo extends AbstractOpArith {
             // Check for modulo by zero
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(freeReg, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(new fr.ensimag.arm.pseudocode.Label("modul_by_zero")));
-            
-            // Save dividend in R1 temporarily 
+    
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(fr.ensimag.arm.pseudocode.ARMRegister.R1));
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.MOV(fr.ensimag.arm.pseudocode.ARMRegister.R1, intReg));
             
@@ -119,12 +117,10 @@ public class Modulo extends AbstractOpArith {
         }
         else 
         {
-            // No free register, use stack
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.PUSH(intReg));
             
             getRightOperand().codeGenExprARM(compiler, intReg);
             
-            // Check for modulo by zero
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.CMP(intReg, new fr.ensimag.arm.pseudocode.ARMImmediateInteger(0)));
             compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.BEQ(new fr.ensimag.arm.pseudocode.Label("modul_by_zero")));
             

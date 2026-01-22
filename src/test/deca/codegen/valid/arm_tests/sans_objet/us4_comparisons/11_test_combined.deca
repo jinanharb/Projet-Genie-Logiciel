@@ -1,0 +1,13 @@
+// Test 11: Combined comparisons with variables
+{
+    int x = 15;
+    int y = 10;
+    int z = 20;
+    int result;
+    if ((x > y) && (z > x)) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    println(result);  // Should print 1 (true && true)
+}

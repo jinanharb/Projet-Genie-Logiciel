@@ -29,8 +29,10 @@ public class ListDeclVar extends TreeList<AbstractDeclVar> {
     }
 
     // added for ARM
-    public void codeGenListDeclVarARM(DecacCompiler compiler) {
-        for (AbstractDeclVar d : getList()) {
+    public void codeGenListDeclVarARM(DecacCompiler compiler) 
+    {
+        for (AbstractDeclVar d : getList()) 
+        {
             d.codeGenDeclVarARM(compiler);
         }
     }

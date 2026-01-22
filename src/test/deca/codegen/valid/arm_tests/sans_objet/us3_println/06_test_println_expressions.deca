@@ -1,0 +1,6 @@
+// Test: println with arithmetic expressions
+{
+    int x = 10;
+    println(x + 5);
+    println(x * 2);
+}

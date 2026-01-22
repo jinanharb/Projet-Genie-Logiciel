@@ -1,0 +1,32 @@
+// Description: Edge case - many objects (tests heap allocation)
+// Expected output: "Created 10 nodes"
+
+class Node {
+    protected int value;
+}
+
+{
+    Node n1;
+    Node n2;
+    Node n3;
+    Node n4;
+    Node n5;
+    Node n6;
+    Node n7;
+    Node n8;
+    Node n9;
+    Node n10;
+    
+    n1 = new Node();
+    n2 = new Node();
+    n3 = new Node();
+    n4 = new Node();
+    n5 = new Node();
+    n6 = new Node();
+    n7 = new Node();
+    n8 = new Node();
+    n9 = new Node();
+    n10 = new Node();
+    
+    println("Created 10 nodes");
+}

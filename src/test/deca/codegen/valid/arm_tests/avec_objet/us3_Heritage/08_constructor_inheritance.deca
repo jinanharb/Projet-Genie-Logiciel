@@ -1,0 +1,20 @@
+// Description: Field initialization in inheritance hierarchy
+// Expected output: Fields initialized at each level
+
+class Vehicle {
+    int getWheels() {
+        return 4;
+    }
+}
+
+class Car extends Vehicle {
+    int getDoors() {
+        return 4;
+    }
+}
+
+{
+    Car c = new Car();
+    println(c.getWheels());
+    println(c.getDoors());
+}
