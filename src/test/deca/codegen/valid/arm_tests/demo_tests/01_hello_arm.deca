@@ -1,0 +1,6 @@
+// Demo 1: Simple Hello World
+{
+    println("=== ARM Compiler Demo ===");
+    println("Compilation successful!");
+    println("Running on ARMv7 architecture");
+}

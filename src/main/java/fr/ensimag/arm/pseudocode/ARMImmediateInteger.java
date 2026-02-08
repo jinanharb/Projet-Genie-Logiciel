@@ -30,7 +30,7 @@ public class ARMImmediateInteger extends ARMOperand
     @Override
     public String toString() 
     {
-        if (useLiteralPool) \
+        if (useLiteralPool) 
         {
             return String.format("=0x%08X", value);
         }

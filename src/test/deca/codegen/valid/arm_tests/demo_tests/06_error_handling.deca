@@ -1,0 +1,26 @@
+// Demo 6: error handling
+{
+    int a;
+    int b;
+    int result;
+    int c;
+    int zero;
+    int error;
+    
+    println("=== Error Handling Demo ===");
+    
+    // Normal operations work fine
+    a = 42;
+    b = 6;
+    result = a / b;
+    println("42 / 6 = ", result);
+    
+    // will trigger division by zero error
+    println("Now attempting division by zero...");
+    c = 10;
+    zero = 0;
+    error = c / zero;
+    
+    // This line should never execute
+    println("This should NOT appear!");
+}

@@ -93,13 +93,27 @@ public class Assign extends AbstractBinaryExpr {
     @Override
     protected void codeGenInstARM(DecacCompiler compiler) 
     {
-        fr.ensimag.arm.pseudocode.ARMRegister register = compiler.getARMRegisterController().getFreeRegister();
-        if (register == null) 
+        // Check if assignment is for float or int type
+        if (this.getType().isFloat()) 
         {
-            register = fr.ensimag.arm.pseudocode.ARMRegister.getR(2);
+            fr.ensimag.arm.pseudocode.ARMFloatRegister floatReg = compiler.getARMFloatRegisterController().getFreeRegister();
+            if (floatReg == null) 
+            {
+                floatReg = fr.ensimag.arm.pseudocode.ARMFloatRegister.getS(1);
+            }
+            codeGenExprARM(compiler, floatReg);
+            compiler.getARMFloatRegisterController().releaseRegister(floatReg);
+        } 
+        else 
+        {
+            fr.ensimag.arm.pseudocode.ARMRegister register = compiler.getARMRegisterController().getFreeRegister();
+            if (register == null) 
+            {
+                register = fr.ensimag.arm.pseudocode.ARMRegister.getR(2);
+            }
+            codeGenExprARM(compiler, register);
+            compiler.getARMRegisterController().releaseRegister();
         }
-        codeGenExprARM(compiler, register);
-        compiler.getARMRegisterController().releaseRegister();
     }
 
     @Override

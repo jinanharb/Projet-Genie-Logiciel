@@ -1,41 +1,40 @@
 .data
-str_0: .asciz "Line 1"
-str_1: .asciz "Line 2: "
+str_0: .asciz "=== ARM Compiler Demo ==="
+str_1: .asciz "Compilation successful!"
+str_2: .asciz "Running on ARMv7 architecture"
 
 .text
 .global main
 main:
 @ ARM Main program
-	SUB SP, SP, #8
 @ Start of ARM Main code
 @ Declarations of variables:
-	MOV R2, #42
-	STR R2, [SP, #0]
 @ Beginning of main instructions:
 	LDR R1, =str_0
 	MOV R0, #1
-	MOV R2, #6
+	MOV R2, #25
 	MOV R7, #4
 	SWI #0
 	BL print_newline
 	LDR R1, =str_1
 	MOV R0, #1
-	MOV R2, #8
+	MOV R2, #23
 	MOV R7, #4
 	SWI #0
-	LDR R0, [SP, #0]
-	BL print_int
+	BL print_newline
+	LDR R1, =str_2
+	MOV R0, #1
+	MOV R2, #29
+	MOV R7, #4
+	SWI #0
 	BL print_newline
 	B end_main
 error_exit:
 @ Generic error handler - cleanup and exit with code 1
-	ADD SP, SP, #8
 	MOV R0, #1
 	MOV R7, #1
 	SWI #0
 end_main:
-@ Restoring stack pointer
-	ADD SP, SP, #8
 	MOV R0, #0
 	MOV R7, #1
 	SWI #0

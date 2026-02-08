@@ -1,0 +1,69 @@
+// Demonstrates: Variables, Control Flow, OOP, Inheritance, Polymorphism
+
+class Animal {
+    protected int age;
+    
+    void init(int a) {
+        age = a;
+    }
+    
+    void speak() {
+        println("Generic animal sound");
+    }
+    
+    void showAge() {
+        print("Age: ");
+        println(age);
+    }
+}
+
+class Dog extends Animal {
+    void speak() {
+        println("Woof! Woof!");
+    }
+}
+
+class Cat extends Animal {
+    void speak() {
+        println("Meow~");
+    }
+}
+
+{
+    int counter;
+    Dog pet1;
+    Cat pet2;
+    
+    println("=== ARM Backend Demo ===");
+    println("");
+    
+    println("1. Procedural Features:");
+    counter = 0;
+    while (counter < 3) {
+        print("  Loop iteration: ");
+        println(counter);
+        counter = counter + 1;
+    }
+    println("");
+    
+    println("2. Object-Oriented Features:");
+    
+    pet1 = new Dog();
+    pet1.init(3);
+    print("  Dog says: ");
+    pet1.speak();
+    print("  ");
+    pet1.showAge();
+    
+    println("");
+    
+    pet2 = new Cat();
+    pet2.init(5);
+    print("  Cat says: ");
+    pet2.speak();
+    print("  ");
+    pet2.showAge();
+    
+    println("");
+    println("=== Inheritance Working! ===");
+}

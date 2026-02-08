@@ -1,0 +1,39 @@
+// Demo 4: Inheritance and virtual dispatch (Method Calling)
+class Animal 
+{
+    void speak() 
+    {
+        println("Animal sound");
+    }
+}
+
+class Dog extends Animal 
+{
+    void speak() 
+    {
+        println("Woof! Woof!");
+    }
+}
+
+class Cat extends Animal 
+{
+    void speak() 
+    {
+        println("Meow!");
+    }
+}
+
+{
+    Dog d;
+    Cat c;
+    
+    println("=== Inheritance & Virtual Dispatch ===");
+    
+    d = new Dog();
+    print("Dog says: ");
+    d.speak();
+    
+    c = new Cat();
+    print("Cat says: ");
+    c.speak();
+}

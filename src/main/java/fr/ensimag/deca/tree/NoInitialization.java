@@ -12,6 +12,7 @@ import fr.ensimag.ima.pseudocode.GPRegister;
 import fr.ensimag.ima.pseudocode.instructions.LOAD;
 import fr.ensimag.ima.pseudocode.ImmediateFloat;
 import fr.ensimag.arm.pseudocode.instructions.MOV;
+import fr.ensimag.arm.pseudocode.instructions.LDR;
 import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
 import fr.ensimag.arm.pseudocode.ARMOperand;
 import fr.ensimag.arm.pseudocode.ARMRegister;
@@ -64,7 +65,10 @@ public class NoInitialization extends AbstractInitialization {
         if (type.isFloat()) 
         {
             ARMFloatRegister floatReg = (ARMFloatRegister) register;
-            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(floatReg, new fr.ensimag.arm.pseudocode.ARMImmediateFloat(0.0f)));
+            // Load 0.0 via register (cannot use immediate float with VMOV)
+            ARMRegister tempReg = ARMRegister.getR(2);
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.LDR(tempReg, new ARMImmediateInteger(0, true)));
+            compiler.addARMInstruction(new fr.ensimag.arm.pseudocode.instructions.VMOV(floatReg, tempReg));
         } else 
         {
             ARMRegister intReg = (ARMRegister) register;

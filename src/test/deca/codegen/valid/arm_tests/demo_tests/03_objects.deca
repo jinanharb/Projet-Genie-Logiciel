@@ -1,0 +1,30 @@
+//Demo 3: Object_Oriented
+class Point 
+{
+    int x;
+    int y;
+    
+    void setCoords(int newX, int newY) 
+    {
+        this.x = newX;
+        this.y = newY;
+    }
+    
+    void display() 
+    {
+        print("Point(");
+        print(this.x);
+        print(", ");
+        print(this.y);
+        println(")");
+    }
+}
+
+{
+    Point p;
+    
+    println("=== Object Demo ===");
+    p = new Point();
+    p.setCoords(10, 20);
+    p.display();
+}

@@ -19,8 +19,7 @@ import fr.ensimag.ima.pseudocode.instructions.TSTO;
 import fr.ensimag.ima.pseudocode.instructions.WNL;
 import fr.ensimag.ima.pseudocode.instructions.WSTR;
 import fr.ensimag.ima.pseudocode.Register;
-
-
+// added for ARM
 import fr.ensimag.arm.pseudocode.ARMImmediateInteger;
 import fr.ensimag.arm.pseudocode.ARMRegister;
 import fr.ensimag.arm.pseudocode.ARMFloatRegister;

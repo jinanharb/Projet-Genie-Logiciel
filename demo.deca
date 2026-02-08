@@ -1,0 +1,43 @@
+class Point {
+    int getX() {
+        return 10;
+    }
+    
+    void display() {
+        println("Point class");
+    }
+}
+
+class ColorPoint extends Point {
+    void display() {
+        println("ColorPoint class");
+    }
+}
+
+{
+    int counter;
+    Point p;
+    ColorPoint cp;
+    
+    println("=== ARM Backend Demo ===");
+    println("");
+    
+    println("1. Procedural: Loops & Variables");
+    counter = 0;
+    while (counter < 3) {
+        print("  Iteration: ");
+        println(counter);
+        counter = counter + 1;
+    }
+    println("");
+    
+    println("2. Object-Oriented: Inheritance");
+    p = new Point();
+    p.display();
+    
+    cp = new ColorPoint();
+    cp.display();
+    
+    println("");
+    println("=== Demo Complete! ===");
+}

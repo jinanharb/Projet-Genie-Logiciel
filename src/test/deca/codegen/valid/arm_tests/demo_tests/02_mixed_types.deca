@@ -1,0 +1,36 @@
+// Demo 2: Mixed types
+{
+    int x;
+    int y;
+    int result;
+    float a = 3.14;
+    float b = 2.0;
+    float fresult;
+    
+    println("=== Arithmetic Demo ===");
+    
+    // Integer operations
+    x = 15;
+    y = 27;
+    
+    result = x + y;
+    print("15 + 27 = ");
+    println(result);
+    
+    result = y - x;
+    print("27 - 15 = ");
+    println(result);
+    
+    result = x * 2;
+    print("15 * 2 = ");
+    println(result);
+    
+    // Float operations
+    fresult = a + b;
+    print("3.14 + 2.0 = ");
+    println(fresult);
+    
+    fresult = a * b;
+    print("3.14 * 2.0 = ");
+    println(fresult);
+}
